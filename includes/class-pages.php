@@ -412,12 +412,34 @@ class Pages {
 		return $counts;
 	}
 
+	/**
+	 * Starts/ends lists for 3, 4, 6 and 7 letters that stay indexable (the ones Google showed
+	 * in 21-31 Oct 2026). Other lengths' starts/ends lists are noindex and out of the sitemap,
+	 * so the index holds fewer, stronger pages. 5-letter lists are always indexable.
+	 */
+	const INDEX_OTHER_LENGTHS = array(
+		'ends:3:a', 'ends:3:g', 'ends:3:l', 'ends:3:r', 'ends:3:t', 'ends:3:v',
+		'ends:3:w', 'starts:3:s', 'starts:3:w', 'ends:4:a', 'ends:4:c', 'ends:4:g',
+		'ends:4:n', 'ends:4:r', 'ends:4:t', 'starts:4:a', 'starts:4:f', 'starts:4:k',
+		'starts:4:l', 'starts:4:m', 'starts:4:p', 'starts:4:w', 'ends:6:b', 'ends:6:d',
+		'ends:6:l', 'ends:6:s', 'ends:6:t', 'starts:6:a', 'starts:6:f', 'starts:6:h',
+		'starts:6:i', 'starts:6:k', 'starts:6:l', 'starts:6:o', 'ends:7:a', 'ends:7:e',
+		'ends:7:m', 'ends:7:t', 'starts:7:b', 'starts:7:c', 'starts:7:s',
+	);
+
 	public static function is_indexable( array $spec ): bool {
 		if ( 'word' === $spec['type'] ) {
 			$w = Words::get( $spec['x'] );
 			return $w && Words::is_indexable( $w );
 		}
-		return 'tool' === $spec['type'] || 'hub' === $spec['type'] || self::count( $spec ) >= self::MIN_INDEXABLE;
+		if ( 'tool' === $spec['type'] || 'hub' === $spec['type'] ) {
+			return true;
+		}
+		if ( in_array( $spec['type'], array( 'starts', 'ends' ), true ) && 1 === strlen( $spec['x'] ) && 5 !== (int) $spec['len']
+			&& ! in_array( $spec['type'] . ':' . (int) $spec['len'] . ':' . $spec['x'], self::INDEX_OTHER_LENGTHS, true ) ) {
+			return false;
+		}
+		return self::count( $spec ) >= self::MIN_INDEXABLE;
 	}
 
 	/**
