@@ -107,7 +107,7 @@ $content = array(
 			'Type the answer length (5) or a pattern with ? for missing letters (c???e).',
 			'Press "Find answers". Each result shows its meaning so you can check it fits.',
 		),
-		'more'  => 'Answers come from word meanings and synonyms in WordNet 3.0 (Princeton University) and our ENABLE word list. With no clue, the tool lists every common word that fits the pattern, which helps when you already have most letters.',
+		'more'  => 'Answers come from word meanings and synonyms in WordNet 3.0 (Princeton University) and our ENABLE word list. With no clue, the tool lists up to 100 words that fit the pattern, common words first, which helps when you already have most letters.',
 	),
 	'best-wordle-starting-words' => array(
 		'tool'  => '[wordmivo_openers]',
@@ -142,6 +142,12 @@ get_header();
 			<p>This solver uses our own dictionary, the public-domain ENABLE list, not the game's official word list. A few words it shows may be refused by the game, and a few accepted words may be missing. <a href="<?php echo esc_url( home_url( '/methodology/' ) ); ?>">How our word lists work</a></p>
 		<?php endif; ?>
 	</section>
+	<?php
+	$guide = __DIR__ . '/tool-' . $tool . '.php'; // Examples and tips, for the tools that have them.
+	if ( is_file( $guide ) ) {
+		require $guide;
+	}
+	?>
 	<?php require __DIR__ . '/part-next.php'; ?>
 	<?php echo Ads::slot( 'bottom' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in Ads::slot(). ?>
 	<?php $faq = Pages::faq( $spec ); ?>

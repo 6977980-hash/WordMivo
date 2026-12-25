@@ -219,3 +219,16 @@ function has_blocked_word( string $text ): bool {
 	}
 	return false;
 }
+
+/** A coloured Wordle guess for worked examples. $colours: one digit per letter, 0 gray, 1 yellow, 2 green. */
+function tile_row( string $word, string $colours ): string {
+	$states = array( 'gray', 'yellow', 'green' );
+	$tiles  = '';
+	$label  = array();
+	foreach ( str_split( strtoupper( $word ) ) as $i => $letter ) {
+		$state   = $states[ (int) $colours[ $i ] ];
+		$tiles  .= '<span class="wm-tile" data-state="' . esc_attr( $state ) . '">' . esc_html( $letter ) . '</span>';
+		$label[] = "{$letter} {$state}";
+	}
+	return '<div class="wm-guess" role="img" aria-label="' . esc_attr( implode( ', ', $label ) ) . '">' . $tiles . '</div>';
+}

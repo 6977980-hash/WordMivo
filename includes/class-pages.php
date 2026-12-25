@@ -75,6 +75,12 @@ class Pages {
 			array( 'Can I use each letter more than once?', 'No. Each letter you type can be used once, the same as tiles in Scrabble. Type a letter twice if you have it twice.' ),
 			array( 'Can I unscramble letters with a blank tile?', 'Yes. Use the Scrabble word finder and type ? for each blank tile, up to two.' ),
 		),
+		'crossword-solver'     => array(
+			array( 'How do I solve a crossword clue with missing letters?', 'Type the clue, then type the answer as a pattern with ? for every letter you do not know, such as c???e. Only words that fit the pattern are shown. If you have no idea about the clue, leave it empty: the tool then lists up to 100 words that fit the pattern, common words first.' ),
+			array( 'Can it solve cryptic crossword clues?', 'Not directly. The tool matches the meaning of a clue, and cryptic clues hide the meaning behind wordplay. The definition is usually at the start or the end of a cryptic clue, so try searching only that part, with the letters you have.' ),
+			array( 'Why is the answer to my clue not listed?', 'The tool knows single dictionary words and their meanings. It does not cover names of people and places, film titles, abbreviations or answers of more than one word, and it has no archive of past puzzles. A plural or a past tense often has no meaning of its own either, so search the basic form of the word.' ),
+			array( 'What is a reverse dictionary?', 'A normal dictionary goes from a word to its meaning; a reverse dictionary goes from a meaning to the word. Describe what you mean, give the number of letters, and pick from the words whose meanings match.' ),
+		),
 		'scrabble-word-finder' => array(
 			array( 'How do I find the best Scrabble word from my rack?', 'Type your seven tiles, using ? for a blank. The finder checks every word you can make and puts the highest Scrabble scores at the top. If there are more than 1,000 words, it shows the first 1,000 and tells you the full number.' ),
 			array( 'Are the points the same as in the game?', 'Each word shows its base tile value. Premium squares on the board, such as double or triple word, are not included, and blank tiles score zero.' ),
