@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.9
+- Privacy policy: the live page was edited in WP Admin, so 0.6.8 left it alone. Its three outdated passages are now replaced once, keeping the other edits (update_privacy_passages).
+
 ## 0.6.8
 - Family-friendly filter: data/blocklist.txt now lists every offensive form (203 more words, with a written standard at the top of the file). Definitions, examples and synonyms are cleaned too (data/clean_definitions.py), so slurs no longer appear in the crossword solver, the word API or Word of the Day. DATA_REV 3 removes the words and syncs the definition table in the background after deploy; no import needed.
 - Dataset: 20 offensive five-letter words removed (8,582 left). The 2,130 likely answers and every opener's figures are unchanged; ranks are renumbered.

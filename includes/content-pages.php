@@ -179,3 +179,38 @@ function create_standard_pages(): array {
 	update_option( 'wordmivo_pages_created', PAGES_VERSION, false );
 	return $log;
 }
+
+/**
+ * A privacy policy edited in WP Admin is never replaced by create_standard_pages(). This swaps
+ * only the three outdated passages (0.6.9) and keeps every other edit. Runs once.
+ */
+function privacy_passages( string $html ): string {
+	$gap = str_contains( $html, '<!-- wp:paragraph' ) ? "</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>" : "</p>\n<p>";
+	return str_replace(
+		array(
+			'The word finder and Wordle solver run in your browser; the letters you type are not sent to us. The anagram solver, word unscrambler and Scrabble word finder send the letters you enter to our server to look up matching words. We do not store these searches with anything that identifies you.',
+			'browser type and the pages requested, for security',
+			'using cookies set by Google. If you decline,',
+			'Last updated: October 3, 2026.',
+		),
+		array(
+			'The word finders, Wordle solver, Quordle solver and Wordle analyzer do their work in your browser. The anagram solver, word unscrambler, Scrabble word finder, Spelling Bee solver, Letter Boxed solver and crossword solver send the letters or clue you enter to our server, because the word lookup happens there. We do not keep a separate record of these searches, but they pass through the server logs described below.'
+				. $gap . 'So that you can share or reload a search, the tools add what you entered to the page address, for example <code>?in=ee</code>. If you open, reload or share such a link, that address is sent to our server like any other page address, and anyone with the link can see what it contains.',
+			'browser type and the full addresses requested (including tool lookups and shared links), for security',
+			'using cookies set by Google. We send Google the page address without the part that holds your letters, guesses or clues. If you decline,',
+			'Last updated: December 25, 2026.',
+		),
+		$html
+	);
+}
+
+function update_privacy_passages(): void {
+	$page = get_page_by_path( 'privacy-policy', OBJECT, 'page' );
+	if ( $page ) {
+		$html = privacy_passages( $page->post_content );
+		if ( $html !== $page->post_content ) {
+			wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $html ) ) );
+		}
+	}
+	update_option( 'wordmivo_privacy_passages', 1 );
+}
