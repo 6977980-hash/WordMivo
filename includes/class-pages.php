@@ -657,13 +657,14 @@ class Pages {
 		if ( 'tool' === $spec['type'] ) {
 			return self::TOOL_FAQ[ $spec['x'] ] ?? array();
 		}
-		$n     = (int) $spec['len'];
-		$words = self::words( $spec );
-		$total = number_format_i18n( $words['total'] );
-		$ex    = implode( ', ', array_slice( wp_list_pluck( $words['common'], 'word' ), 0, 5 ) );
-		$faq   = array();
+		$n      = (int) $spec['len'];
+		$words  = self::words( $spec );
+		$total  = number_format_i18n( $words['total'] );
+		$common = number_format_i18n( $words['n_common'] );
+		$ex     = implode( ', ', array_slice( wp_list_pluck( $words['common'], 'word' ), 0, 5 ) );
+		$faq    = array();
 		if ( 'hub' === $spec['type'] ) {
-			$faq[] = array( "How many {$n} letter words are there?", "WordMivo's list has {$total} {$n}-letter English words. {$words['n_common']} of them are " . ( 5 === $n ? 'likely Wordle answers (common dictionary words that are not names, plurals or past tenses).' : 'common everyday words.' ) );
+			$faq[] = array( "How many {$n} letter words are there?", "WordMivo's list has {$total} {$n}-letter English words. {$common} of them are " . ( 5 === $n ? 'likely Wordle answers (everyday dictionary words, leaving out simple plurals like BOOKS, simple past tenses like BAKED, and words used mainly as names).' : 'common everyday words.' ) );
 			if ( $ex ) {
 				$faq[] = array( "What are the most common {$n} letter words?", "The most common {$n}-letter words in English include {$ex}." );
 			}
@@ -674,7 +675,7 @@ class Pages {
 			$faq[] = array( 5 === $n ? 'Are all these words valid in Wordle and Scrabble?' : 'Are all these words valid in Scrabble and other word games?', 'Every word here is in the ENABLE dictionary, which most word games are based on. Each game has its own list, so a rare word may still be refused; the common words shown first are the safest picks.' );
 		} elseif ( 'tool' !== $spec['type'] ) {
 			$phrase = self::phrase( $spec );
-			$faq[]  = array( 'How many ' . $phrase . ' are there?', "There are {$total} {$phrase} in WordMivo's list, of which {$words['n_common']} are " . ( 5 === $n ? 'likely Wordle answers.' : 'common words.' ) );
+			$faq[]  = array( 'How many ' . $phrase . ' are there?', "There are {$total} {$phrase} in WordMivo's list, of which {$common} are " . ( 5 === $n ? 'likely Wordle answers.' : 'common words.' ) );
 			if ( $ex ) {
 				$faq[] = array( 'What are common ' . $phrase . '?', "Common {$phrase} include {$ex}." );
 			}

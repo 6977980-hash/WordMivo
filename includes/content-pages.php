@@ -67,7 +67,7 @@ HTML,
 <p>We do not copy any game's official word or answer lists, and our tools are independent helpers, not copies of any game. Wordle, Scrabble and other game names are used only to describe what our tools help with.</p>
 <h2>Corrections</h2>
 <p>If you spot a word that should not be on a list, or one that is missing, please <a href="/contact/">tell us</a>.</p>
-<p>{$updated}</p>
+<p>Last updated: December 25, 2026.</p>
 HTML,
 		),
 		'contact'          => array(
@@ -129,7 +129,7 @@ HTML,
 	);
 }
 
-const PAGES_VERSION = '8';
+const PAGES_VERSION = '9';
 
 /**
  * Create missing pages, and refresh pages we created earlier as long as nobody has

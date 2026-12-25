@@ -60,7 +60,7 @@ $content = array(
 	'letter-boxed-solver'  => array(
 		'tool'  => '[wordmivo_boxed]',
 		'intro' => 'Enter the three letters on each side of the Letter Boxed square to find every playable word and the solutions that use all 12 letters in the fewest words.',
-		'how'   => array( 'Type the three letters on each side.', 'Press "Solve".', 'Solutions chain words: each word starts with the last letter of the one before. We look for one- and two-word solutions first, and for three words only when there are none.' ),
+		'how'   => array( 'Type the three letters on each side.', 'Press "Solve".', 'Solutions chain words: each word starts with the last letter of the one before. We look for one- and two-word solutions first, and for three words only when there are none. We do not search for solutions of four or more words.' ),
 		'more'  => 'Consecutive letters in a word never come from the same side. Letter Boxed is a trademark of The New York Times Company; this solver is an independent tool.',
 	),
 	'quordle-solver'       => array(
@@ -117,7 +117,7 @@ $content = array(
 			'"Worst case" is the largest number of answers that could remain.',
 			'"Green chance" is how often the word gets at least one green tile.',
 		),
-		'more'  => 'Results use our own list of likely answers (common five-letter words that are not names, plurals or past tenses), not the official answer list, and the same colour rules as the Wordle solver. Vowel-heavy words like ADIEU and AUDIO find vowels but leave far more answers than words with common consonants like R, S, T and L. Wordle is a trademark of The New York Times Company.',
+		'more'  => 'Results use our own list of likely answers (everyday dictionary words, leaving out simple plurals like BOOKS, simple past tenses like BAKED, and words used mainly as names), not the official answer list, and the same colour rules as the Wordle solver. Vowel-heavy words like ADIEU and AUDIO find vowels but leave far more answers than words with common consonants like R, S, T and L. Wordle is a trademark of The New York Times Company.',
 	),
 );
 $c = $content[ $tool ];

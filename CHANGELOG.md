@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2
+- Homepage FAQ and Best Starting Words: likely answers leave out simple plurals and past tenses, not all of them (WOMEN and FOUND are kept on purpose), so the wording now says that.
+- FAQ: the number of common words has a thousands separator (2,014, not 2014) on every page.
+- Methodology page: last updated date is December 25, 2026, when its text last changed (PAGES_VERSION 9).
+- Letter Boxed solver: says that solutions of four or more words are not searched.
+
 ## 0.7.1
 - Finders: Wordle wording (colours, "likely Wordle answers", "Great for Wordle") only on five-letter pages. The how-to explains the "not in this spot" row. Reset also cancels a search that is still running, and a letter that is both wanted and excluded is pointed out.
 - Wordle Solver: says when no word fits the colours and when a half-typed row is left out. Quordle/Octordle: the same per board, plus notes for short words and the guess limit; a shared 13-guess game opened as Quordle keeps 9 rows.
