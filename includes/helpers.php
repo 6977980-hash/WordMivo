@@ -184,17 +184,20 @@ function fit_description( array $sentences, int $max = 158 ): string {
  */
 function blocked_words(): array {
 	static $blocked = null;
-	if ( null === $blocked ) {
-		$blocked = array();
-		$file    = WORDMIVO_DIR . 'data/blocklist.txt';
-		foreach ( is_readable( $file ) ? file( $file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) : array() as $line ) {
-			$line = strtolower( trim( $line ) );
-			if ( '' !== $line && '#' !== $line[0] ) {
-				$blocked[ $line ] = true;
-			}
+	return $blocked ??= word_file( 'blocklist.txt' );
+}
+
+/** A word list in data/ (one word per line, # starts a comment) as a lookup: [ word => true ]. */
+function word_file( string $name ): array {
+	$file  = WORDMIVO_DIR . 'data/' . $name;
+	$words = array();
+	foreach ( is_readable( $file ) ? file( $file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) : array() as $line ) {
+		$line = strtolower( trim( $line ) );
+		if ( '' !== $line && '#' !== $line[0] ) {
+			$words[ $line ] = true;
 		}
 	}
-	return $blocked;
+	return $words;
 }
 
 function is_blocked( string $word ): bool {

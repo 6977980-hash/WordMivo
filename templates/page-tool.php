@@ -59,8 +59,8 @@ $content = array(
 	),
 	'letter-boxed-solver'  => array(
 		'tool'  => '[wordmivo_boxed]',
-		'intro' => 'Enter the three letters on each side of the Letter Boxed square to find every playable word and the shortest solutions that use all 12 letters.',
-		'how'   => array( 'Type the three letters on each side.', 'Press "Solve".', 'Solutions chain words: each word starts with the last letter of the one before.' ),
+		'intro' => 'Enter the three letters on each side of the Letter Boxed square to find every playable word and the solutions that use all 12 letters in the fewest words.',
+		'how'   => array( 'Type the three letters on each side.', 'Press "Solve".', 'Solutions chain words: each word starts with the last letter of the one before. We look for one- and two-word solutions first, and for three words only when there are none.' ),
 		'more'  => 'Consecutive letters in a word never come from the same side. Letter Boxed is a trademark of The New York Times Company; this solver is an independent tool.',
 	),
 	'quordle-solver'       => array(
@@ -85,7 +85,7 @@ $content = array(
 		'how'   => array(
 			'Read today\'s word and its meaning.',
 			'Try to use it once today, in a message or a word game.',
-			'Open the word page for synonyms, anagrams and more.',
+			'See the previous words of the day below.',
 		),
 		'more'  => 'Words are picked automatically from our dictionary each day and never repeat. Meanings come from WordNet 3.0, Princeton University.',
 	),
@@ -117,7 +117,7 @@ $content = array(
 			'"Worst case" is the largest number of answers that could remain.',
 			'"Green chance" is how often the word gets at least one green tile.',
 		),
-		'more'  => 'Results use our own list of likely answers (common five-letter words that are not plurals or past tenses), not the official answer list, and the same colour rules as the Wordle solver. Vowel-heavy words like ADIEU and AUDIO find vowels but leave far more answers than words with common consonants like R, S, T and L. Wordle is a trademark of The New York Times Company.',
+		'more'  => 'Results use our own list of likely answers (common five-letter words that are not names, plurals or past tenses), not the official answer list, and the same colour rules as the Wordle solver. Vowel-heavy words like ADIEU and AUDIO find vowels but leave far more answers than words with common consonants like R, S, T and L. Wordle is a trademark of The New York Times Company.',
 	),
 );
 $c = $content[ $tool ];
@@ -138,6 +138,9 @@ get_header();
 			<?php endforeach; ?>
 		</ol>
 		<p><?php echo esc_html( $c['more'] ); ?></p>
+		<?php if ( in_array( $tool, array( 'wordle-solver', 'quordle-solver', 'spelling-bee-solver', 'letter-boxed-solver' ), true ) ) : ?>
+			<p>This solver uses our own dictionary, the public-domain ENABLE list, not the game's official word list. A few words it shows may be refused by the game, and a few accepted words may be missing. <a href="<?php echo esc_url( home_url( '/methodology/' ) ); ?>">How our word lists work</a></p>
+		<?php endif; ?>
 	</section>
 	<?php echo Ads::slot( 'bottom' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in Ads::slot(). ?>
 	<?php $faq = Pages::faq( $spec ); ?>

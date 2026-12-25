@@ -166,7 +166,8 @@ class Rest {
 
 	/**
 	 * Letter Boxed: words of 3+ letters from the 12 letters where consecutive letters
-	 * never come from the same side; plus one- and two-word solutions that use all 12.
+	 * never come from the same side; plus solutions that use all 12: one or two
+	 * words, or three when nothing shorter exists.
 	 */
 	public static function letter_boxed( string $letters ): array {
 		global $wpdb;
@@ -209,14 +210,69 @@ class Rest {
 				}
 			}
 		}
+		$total = count( $solutions );
+		if ( ! $total ) {
+			$solutions = self::boxed_three( $words, $by_first, $all );
+		}
 		// Fewest words, then the most common words, then the shortest.
-		usort( $solutions, static fn( $x, $y ) => array( count( $x[0] ), $x[2], $x[1] ) <=> array( count( $y[0] ), $y[2], $y[1] ) );
+		usort( $solutions, array( __CLASS__, 'compare_solutions' ) );
 		usort( $words, static fn( $x, $y ) => array( self::bits( $y[1] ), $x[2] ) <=> array( self::bits( $x[1] ), $y[2] ) );
 		return array(
 			'count'     => count( $words ),
 			'words'     => array_map( static fn( $w ) => array( $w[0], self::bits( $w[1] ) ), array_slice( $words, 0, 500 ) ),
 			'solutions' => array_map( static fn( $s ) => $s[0], array_slice( $solutions, 0, 30 ) ),
+			'total'     => $total, // One- and two-word solutions; 0 means the solutions listed (if any) need three words.
 		);
+	}
+
+	private static function compare_solutions( array $x, array $y ): int {
+		return array( count( $x[0] ), $x[2], $x[1] ) <=> array( count( $y[0] ), $y[2], $y[1] );
+	}
+
+	/**
+	 * Three-word chains. For every pair of words only the most common third word that finishes
+	 * the box is kept, and that lookup is cached per (first letter, missing letters).
+	 */
+	private static function boxed_three( array $words, array $by_first, int $all ): array {
+		$out   = array();
+		$third = array();
+		$stop  = microtime( true ) + 2;
+		usort( $words, static fn( $x, $y ) => $x[2] <=> $y[2] ); // Common words first, in case time runs out.
+		foreach ( $by_first as $letter => $list ) {
+			$by_first[ $letter ] = array();
+		}
+		foreach ( $words as $i => $w ) {
+			$by_first[ $w[0][0] ][] = $i;
+		}
+		foreach ( $words as $a ) {
+			if ( microtime( true ) > $stop ) {
+				break;
+			}
+			foreach ( $by_first[ substr( $a[0], -1 ) ] ?? array() as $j ) {
+				$b    = $words[ $j ];
+				$need = $all & ~( $a[1] | $b[1] );
+				$from = substr( $b[0], -1 );
+				$key  = $from . $need;
+				if ( ! isset( $third[ $key ] ) ) {
+					$third[ $key ] = -1;
+					foreach ( $by_first[ $from ] ?? array() as $k ) {
+						if ( ( $words[ $k ][1] & $need ) === $need ) {
+							$third[ $key ] = $k;
+							break;
+						}
+					}
+				}
+				if ( $third[ $key ] >= 0 ) {
+					$c     = $words[ $third[ $key ] ];
+					$out[] = array( array( $a[0], $b[0], $c[0] ), strlen( $a[0] . $b[0] . $c[0] ), max( $a[2], $b[2], $c[2] ) );
+				}
+			}
+			if ( count( $out ) > 2000 ) {
+				usort( $out, array( __CLASS__, 'compare_solutions' ) );
+				$out = array_slice( $out, 0, 30 );
+			}
+		}
+		return $out;
 	}
 
 	private static function bits( int $mask ): int {

@@ -213,7 +213,8 @@ class Words {
 			$used  = array_flip( $days );
 			$cands = $wpdb->get_col( $wpdb->prepare( 'SELECT d.word FROM ' . defs_table() . ' d JOIN ' . words_table() . " w ON w.word = d.word WHERE d.base = '' AND w.is_valid = 1 AND w.len BETWEEN 5 AND 10 AND w.freq_rank BETWEEN 5000 AND 40000 AND d.defs LIKE %s ORDER BY CRC32(CONCAT(d.word, %s)) LIMIT 50", '%~%', $today ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			foreach ( $cands as $c ) {
-				if ( ! isset( $used[ $c ] ) ) {
+				// An example can be hidden by the word filter, so check the parsed meaning too.
+				if ( ! isset( $used[ $c ] ) && self::featured_meaning( self::get( $c ) )[2] ) {
 					$days[ $today ] = $c;
 					krsort( $days );
 					update_option( 'wordmivo_wotd', $days, false );
@@ -222,6 +223,22 @@ class Words {
 			}
 		}
 		return $days;
+	}
+
+	/** [ part of speech, meaning, example ]: the first meaning that has an example, or the first one of all. */
+	public static function featured_meaning( ?object $w ): array {
+		$first = array( '', '', '' );
+		foreach ( $w->meanings ?? array() as $pos => $senses ) {
+			foreach ( $senses as $s ) {
+				if ( $s[1] ) {
+					return array( $pos, $s[0], $s[1] );
+				}
+				if ( ! $first[1] ) {
+					$first = array( $pos, $s[0], '' );
+				}
+			}
+		}
+		return $first;
 	}
 
 	/** Question/answer pairs: visible FAQ + FAQPage schema. */

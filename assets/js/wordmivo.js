@@ -769,11 +769,15 @@
 				} else {
 					if (d.solutions.length) {
 						out.appendChild(el('h3', '', 'Solutions'));
+						var shown = d.solutions.length;
+						out.appendChild(el('p', 'wm-note', !d.total ? 'No one- or two-word solution exists in our word list, so here are three-word solutions, most common words first.' :
+							d.total > shown ? 'Showing ' + shown + ' of ' + d.total.toLocaleString('en-US') + ' one- and two-word solutions, fewest and most common words first.' :
+							d.total === 1 ? 'The only one- or two-word solution in our word list.' : 'All ' + d.total + ' one- and two-word solutions in our word list.'));
 						var ol = el('ol', 'wm-solutions');
 						d.solutions.forEach(function (s) { ol.appendChild(el('li', '', s.join(' → ').toUpperCase())); });
 						out.appendChild(ol);
 					} else {
-						out.appendChild(el('p', 'wm-note', 'No one- or two-word solution found with our word list.'));
+						out.appendChild(el('p', 'wm-note', 'No solution of up to three words found with our word list.'));
 					}
 					out.appendChild(el('h3', '', d.count + ' playable words'));
 					renderList(out, d.words, 200);

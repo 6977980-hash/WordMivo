@@ -32,4 +32,16 @@ assert.strictEqual(likely.length, stats.answers);
 words.concat(likely).forEach((w) => assert(!blocked.has(w), w));
 ranked.forEach((r, i) => assert.strictEqual(+r[0], i + 1));
 stats.popular.forEach((p) => assert.strictEqual(ranked[p.rank - 1][1], p.w));
+
+// Names stay valid words but are never likely answers; pages and guides quote the current counts.
+const notLikely = read('data/not-likely.txt').filter((l) => l[0] !== '#');
+notLikely.forEach((w) => assert(words.includes(w) && !likely.includes(w), w));
+const n = (x) => x.toLocaleString('en-US');
+const readme = read('assets/dataset/README.md').join('\n');
+assert(readme.includes(`| \`likely-wordle-answers.txt\` | ${n(stats.answers)} |`) && readme.includes(`all ${n(stats.answers)} likely answers`));
+fs.readdirSync(path.join(__dirname, '../data/guides')).forEach((f) => {
+	const text = read(`data/guides/${f}`).join('\n');
+	assert(text.includes(n(stats.answers)) && text.includes(n(stats.guesses)) && !/8,602|2,130/.test(text), f);
+	[...text.matchAll(/([\d,]+) likely (?:Wordle )?answers/g)].forEach((m) => assert(+m[1].replace(/,/g, '') <= stats.answers, m[0]));
+});
 console.log('content tests passed');

@@ -313,10 +313,11 @@ class Importer {
 		$valid = array_flip( $wpdb->get_col( "SELECT word FROM {$table} WHERE is_valid = 1 AND len BETWEEN 3 AND 5" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$cands = $wpdb->get_col( $wpdb->prepare( "SELECT word FROM {$table} WHERE len = 5 AND is_valid = 1 AND freq_rank <= %d", self::LIKELY_MAX_RANK ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$likely = array();
+		$skip   = word_file( 'not-likely.txt' ); // Names and the like; data/build-dataset.js applies the same rules.
 		foreach ( $cands as $w ) {
 			$plural = str_ends_with( $w, 's' ) && ! str_ends_with( $w, 'ss' ) && ( isset( $valid[ substr( $w, 0, -1 ) ] ) || ( str_ends_with( $w, 'es' ) && isset( $valid[ substr( $w, 0, -2 ) ] ) ) );
 			$past   = str_ends_with( $w, 'ed' ) && ( isset( $valid[ substr( $w, 0, -2 ) ] ) || isset( $valid[ substr( $w, 0, -1 ) ] ) );
-			if ( ! $plural && ! $past ) {
+			if ( ! $plural && ! $past && ! isset( $skip[ $w ] ) ) {
 				$likely[] = $w;
 			}
 		}
