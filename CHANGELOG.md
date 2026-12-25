@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3
+- Wordle Solver, Word Unscrambler and Crossword Solver pages: worked examples with the tools' real results, how to read the results, and common mistakes or limits (templates/tool-*.php). The examples open in the tool.
+- Crossword Solver has an FAQ (and FAQPage data), like the other main tools.
+- tests/examples.test.js checks the numbers in the examples against the word lists.
+
 ## 0.7.2
 - Homepage FAQ and Best Starting Words: likely answers leave out simple plurals and past tenses, not all of them (WOMEN and FOUND are kept on purpose), so the wording now says that.
 - FAQ: the number of common words has a thousands separator (2,014, not 2014) on every page.
