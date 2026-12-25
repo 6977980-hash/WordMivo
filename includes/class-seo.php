@@ -379,7 +379,7 @@ class Seo {
 - filter: Wordle helper. letters = pattern with ? for unknown (e.g. ?r??e); include = letters in the word (yellow/green); exclude = gray letters; notat = comma list per position of yellow letters not in that position (e.g. ',,a,,'). Returns [word, scrabble score, likely Wordle answer 1/0], best first.
 - anagram: words with exactly these letters.
 - unscramble: words of 3+ letters from these letters.
-- rack: Scrabble rack, ? = blank (max 2), returns [word, score].
+- rack: Scrabble rack, ? = blank (max 2), returns [word, score]. sort = score puts the best plays first. At most 1000 words are returned; total is the full number.
 - bee: Spelling Bee, 7 letters, first is the centre.
 - boxed: Letter Boxed, four sides as abc,def,ghi,jkl; returns words and solutions.
 - clue: crossword clue / reverse dictionary; clue = text, letters = pattern or ????? for the length.
@@ -390,6 +390,7 @@ class Seo {
 							array( 'name' => 'include', 'in' => 'query', 'required' => false, 'schema' => $str( 'filter: letters that must appear.' ) ),
 							array( 'name' => 'exclude', 'in' => 'query', 'required' => false, 'schema' => $str( 'filter: letters that must not appear.' ) ),
 							array( 'name' => 'notat', 'in' => 'query', 'required' => false, 'schema' => $str( 'filter: comma list per position of letters not allowed there.' ) ),
+							array( 'name' => 'sort', 'in' => 'query', 'required' => false, 'schema' => array( 'type' => 'string', 'enum' => array( 'length', 'score' ), 'description' => 'unscramble and rack: longest words first (default) or highest score first.' ) ),
 							array( 'name' => 'clue', 'in' => 'query', 'required' => false, 'schema' => $str( 'clue: the crossword clue or meaning.' ) ),
 						),
 						'responses'   => array(
@@ -452,7 +453,10 @@ class Seo {
 		}
 		?>
 <script>
-(function(){function load(){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=<?php echo esc_js( $id ); ?>';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function g(){dataLayer.push(arguments)}g('js',new Date());g('config','<?php echo esc_js( $id ); ?>');}
+(function(){function load(){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=<?php echo esc_js( $id ); ?>';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function g(){dataLayer.push(arguments)}g('js',new Date());
+/* Tool inputs live in the query string and must not reach Google: send addresses without it (campaign tags stay). */
+function clean(u){try{var x=new URL(u),q=new URLSearchParams();x.searchParams.forEach(function(v,k){if(/^(utm_[a-z_]+|gclid)$/.test(k))q.set(k,v)});q=q.toString();return x.origin+x.pathname+(q?'?'+q:'')}catch(e){return ''}}
+g('config','<?php echo esc_js( $id ); ?>',{page_location:clean(location.href),page_referrer:document.referrer?clean(document.referrer):''});}
 var ok=false;try{ok=localStorage.getItem('wm_consent')==='yes'}catch(e){}
 if(ok){window.addEventListener('load',function(){setTimeout(load,1500)})}else{document.addEventListener('wm:consent',load,{once:true})}})();
 </script>

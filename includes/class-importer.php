@@ -253,6 +253,57 @@ class Importer {
 	}
 
 	/**
+	 * Bring the definition table in line with definitions.tsv without a full import:
+	 * changed lines are replaced and words no longer in the file are deleted.
+	 */
+	public static function sync_defs(): int {
+		global $wpdb;
+		if ( ! is_readable( self::defs_path() ) ) {
+			return 0;
+		}
+		$table   = defs_table();
+		$changed = 0;
+		$stale   = array_flip( $wpdb->get_col( "SELECT word FROM {$table}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( ! $stale ) {
+			return 0; // Nothing imported yet; the importer fills the table.
+		}
+		$fh    = fopen( self::defs_path(), 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$batch = array();
+		do {
+			$line  = fgets( $fh );
+			$parts = false === $line ? array() : explode( "\t", rtrim( $line, "\r\n" ), 2 );
+			if ( 2 === count( $parts ) && is_valid_word( $parts[0] ) && ! is_blocked( $parts[0] ) ) {
+				$base               = str_starts_with( $parts[1], '=' ) ? substr( $parts[1], 1 ) : '';
+				$batch[ $parts[0] ] = array( is_valid_word( $base ) ? $base : '', $base ? '' : $parts[1] );
+				unset( $stale[ $parts[0] ] );
+			}
+			if ( $batch && ( false === $line || count( $batch ) >= 2000 ) ) {
+				$in = implode( ',', array_map( static fn( $w ) => $wpdb->prepare( '%s', $w ), array_map( 'strval', array_keys( $batch ) ) ) );
+				foreach ( $wpdb->get_results( "SELECT word, base, defs FROM {$table} WHERE word IN ({$in})", ARRAY_N ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					if ( isset( $batch[ $row[0] ] ) && array( $row[1], $row[2] ) === $batch[ $row[0] ] ) {
+						unset( $batch[ $row[0] ] );
+					}
+				}
+				if ( $batch ) {
+					$rows = array();
+					foreach ( $batch as $word => $def ) {
+						$rows[] = $wpdb->prepare( '(%s,%s,%s)', $word, $def[0], $def[1] );
+					}
+					$wpdb->query( "REPLACE INTO {$table} (word,base,defs) VALUES " . implode( ',', $rows ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+					$changed += count( $rows );
+				}
+				$batch = array();
+			}
+		} while ( false !== $line );
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		foreach ( array_chunk( array_map( 'strval', array_keys( $stale ) ), 500 ) as $chunk ) {
+			$in       = implode( ',', array_map( static fn( $w ) => $wpdb->prepare( '%s', $w ), $chunk ) );
+			$changed += (int) $wpdb->query( "DELETE FROM {$table} WHERE word IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
+		return $changed;
+	}
+
+	/**
 	 * Our own estimate of likely Wordle-style answers: five-letter dictionary words
 	 * that are common in English and are not a simple plural or past tense.
 	 */

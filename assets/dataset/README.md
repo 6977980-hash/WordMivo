@@ -4,9 +4,9 @@ Free, ready-to-use data about five-letter English words, from [WordMivo](https:/
 
 | File | Rows | What it is |
 |---|---|---|
-| `five-letter-words.csv` | 8,602 | Every five-letter word in the ENABLE word list (offensive words removed), with Scrabble score, English frequency rank and whether it is a likely Wordle answer |
+| `five-letter-words.csv` | 8,582 | Every five-letter word in the ENABLE word list (offensive words removed), with Scrabble score, English frequency rank and whether it is a likely Wordle answer |
 | `likely-wordle-answers.txt` | 2,130 | Our estimate of likely Wordle answers, one per line, A to Z |
-| `wordle-starting-words-ranked.csv` | 8,602 | Every five-letter word ranked as a Wordle opening guess |
+| `wordle-starting-words-ranked.csv` | 8,582 | Every five-letter word ranked as a Wordle opening guess |
 
 ## Columns
 

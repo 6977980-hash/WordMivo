@@ -171,8 +171,16 @@ class Shortcodes {
 		?>
 <form class="wm-tool wm-rack" data-wm="rack" data-mode="<?php echo esc_attr( $mode ); ?>" role="search">
 	<label><?php echo esc_html( $labels[ $mode ][0] ); ?>
-		<input type="text" name="letters" required minlength="2" maxlength="<?php echo esc_attr( MAX_RACK ); ?>" pattern="[A-Za-z?]{2,15}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="<?php echo 'rack' === $mode ? 'e.g. retains?' : 'e.g. listen'; ?>">
+		<input type="text" name="letters" required minlength="2" maxlength="<?php echo esc_attr( MAX_RACK ); ?>" pattern="[A-Za-z?]{2,15}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="<?php echo 'rack' === $mode ? 'e.g. retain?' : 'e.g. listen'; ?>">
 	</label>
+	<?php if ( 'anagram' !== $mode ) : ?>
+	<label>Sort by
+		<select name="sort">
+			<option value="score"<?php selected( 'rack', $mode ); ?>>Highest score</option>
+			<option value="length"<?php selected( 'unscramble', $mode ); ?>>Longest first</option>
+		</select>
+	</label>
+	<?php endif; ?>
 	<div class="wm-actions"><button type="submit" class="wm-btn"><?php echo esc_html( $labels[ $mode ][1] ); ?></button><button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button></div>
 	<div class="wm-results" aria-live="polite"></div>
 </form>

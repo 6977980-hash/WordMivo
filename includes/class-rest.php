@@ -40,6 +40,11 @@ class Rest {
 						'type'              => 'string',
 						'sanitize_callback' => static fn( $v ) => mb_substr( sanitize_text_field( (string) $v ), 0, 120 ),
 					),
+					'sort'    => array(
+						'type'    => 'string',
+						'enum'    => array( 'length', 'score' ),
+						'default' => 'length',
+					),
 					'include' => array(
 						'type'              => 'string',
 						'sanitize_callback' => static fn( $v ) => substr( preg_replace( '/[^a-z]/', '', strtolower( (string) $v ) ), 0, 15 ),
@@ -108,12 +113,15 @@ class Rest {
 		if ( 'anagram' === $mode && str_contains( $letters, '?' ) ) {
 			$mode = 'rack';
 		}
-		$words    = 'anagram' === $mode ? self::anagrams( $letters ) : self::from_rack( $letters, 'unscramble' === $mode ? 3 : 2 );
+		$words    = 'anagram' === $mode ? self::anagrams( $letters ) : self::from_rack( $letters, 'unscramble' === $mode ? 3 : 2, (string) $request['sort'] );
+		$total    = count( $words );
+		$words    = array_slice( $words, 0, self::MAX_RESULTS );
 		$response = rest_ensure_response(
 			array(
 				'mode'    => $mode,
 				'letters' => $letters,
 				'count'   => count( $words ),
+				'total'   => $total, // Larger than count when only the first MAX_RESULTS words are returned.
 				'words'   => $words,
 			)
 		);
@@ -372,8 +380,9 @@ class Rest {
 	/**
 	 * Every word of length >= $min buildable from the rack (blanks = '?').
 	 * SQL narrows by letters outside the rack (at most one per blank); PHP checks counts.
+	 * $sort: 'length' = longest first, then score; 'score' = highest score first, then longest.
 	 */
-	public static function from_rack( string $rack, int $min ): array {
+	public static function from_rack( string $rack, int $min, string $sort = 'length' ): array {
 		global $wpdb;
 		$table   = words_table();
 		$blanks  = substr_count( $rack, '?' );
@@ -395,7 +404,12 @@ class Rest {
 				$out[] = array( $word, $score );
 			}
 		}
-		usort( $out, static fn( $a, $b ) => array( strlen( $b[0] ), $b[1], $a[0] ) <=> array( strlen( $a[0] ), $a[1], $b[0] ) );
-		return array_slice( $out, 0, self::MAX_RESULTS );
+		usort(
+			$out,
+			'score' === $sort
+				? static fn( $a, $b ) => array( $b[1], strlen( $b[0] ), $a[0] ) <=> array( $a[1], strlen( $a[0] ), $b[0] )
+				: static fn( $a, $b ) => array( strlen( $b[0] ), $b[1], $a[0] ) <=> array( strlen( $a[0] ), $a[1], $b[0] )
+		);
+		return $out;
 	}
 }

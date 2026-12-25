@@ -222,7 +222,14 @@
 		});
 	}
 
+	/** "12 words found", or "3,352 words found, showing the first 1,000" when the server cut the list. */
+	function foundText(shown, total) {
+		total = Math.max(total || 0, shown);
+		return total.toLocaleString('en-US') + ' word' + (total === 1 ? '' : 's') + ' found' + (total > shown ? ', showing the first ' + shown.toLocaleString('en-US') : '');
+	}
+
 	var api = {
+		foundText: foundText,
 		checkGuess: checkGuess,
 		finderFilter: finderFilter,
 		wordleCandidates: wordleCandidates,
@@ -374,7 +381,7 @@
 				y: s.notAt.join('') ? s.notAt.join(',') : '',
 				in: s.include,
 				ex: s.exclude,
-				s: s.sort !== 'common' ? s.sort : '',
+				sort: s.sort !== 'common' ? s.sort : '', // Not "s": WordPress reads that as a search.
 				l: s.likely ? '1' : ''
 			});
 		}
@@ -411,7 +418,7 @@
 			notAt.forEach(function (b, i) { b.value = lettersOnly(y[i] || ''); });
 			form.include.value = lettersOnly(p.get('in'));
 			form.exclude.value = lettersOnly(p.get('ex'));
-			if (/^(common|az|score)$/.test(p.get('s') || '')) { form.sort.value = p.get('s'); }
+			if (/^(common|az|score)$/.test(p.get('sort') || '')) { form.sort.value = p.get('sort'); }
 			if (form.likely) { form.likely.checked = p.get('l') === '1'; }
 			run();
 		}
@@ -517,6 +524,7 @@
 
 	function initRack(form) {
 		var out = form.querySelector('.wm-results');
+		var defaultSort = form.sort ? form.sort.value : '';
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
 			var letters = (form.letters.value || '').toLowerCase().replace(/[^a-z?]/g, '');
@@ -524,9 +532,10 @@
 				message(out, 'Type at least 2 letters.');
 				return;
 			}
-			setParams({ letters: letters });
+			var sort = form.sort ? form.sort.value : '';
+			setParams({ letters: letters, sort: sort !== defaultSort ? sort : '' });
 			message(out, 'Searching...');
-			var url = window.wmConfig.rest + '?mode=' + encodeURIComponent(form.dataset.mode) + '&letters=' + encodeURIComponent(letters);
+			var url = window.wmConfig.rest + '?mode=' + encodeURIComponent(form.dataset.mode) + '&letters=' + encodeURIComponent(letters) + (sort ? '&sort=' + sort : '');
 			fetch(url).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); }).then(function (res) {
 				if (!res[0]) {
 					message(out, res[1].message || 'Something went wrong.');
@@ -534,7 +543,11 @@
 				}
 				var words = res[1].words;
 				out.textContent = '';
-				out.appendChild(el('p', 'wm-count', words.length + ' word' + (words.length === 1 ? '' : 's') + ' found'));
+				out.appendChild(el('p', 'wm-count', foundText(words.length, res[1].total)));
+				if (sort === 'score') {
+					renderList(out, words, 200);
+					return;
+				}
 				var groups = {};
 				words.forEach(function (w) { (groups[w[0].length] = groups[w[0].length] || []).push(w); });
 				Object.keys(groups).sort(function (a, b) { return b - a; }).forEach(function (len) {
@@ -545,11 +558,17 @@
 				message(out, 'Network error. Please try again.');
 			});
 		});
+		if (form.sort) {
+			form.sort.addEventListener('change', function () {
+				if (out.textContent && form.requestSubmit) { form.requestSubmit(); }
+			});
+		}
 		copyLinkButton(form);
 		var p = params();
 		var saved = p ? (p.get('letters') || '').toLowerCase().replace(/[^a-z?]/g, '').slice(0, 15) : '';
 		if (saved.length >= 2) {
 			form.letters.value = saved;
+			if (form.sort && /^(length|score)$/.test(p.get('sort') || '')) { form.sort.value = p.get('sort'); }
 			form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
 		}
 	}
@@ -621,7 +640,7 @@
 				message(out, 'Type at least one five-letter guess and the answer.');
 				return;
 			}
-			setParams({ s: rot13(guesses.join('.') + '-' + answer) });
+			setParams({ game: rot13(guesses.join('.') + '-' + answer) });
 			message(out, 'Analyzing...');
 			loadWords(form.dataset.src).then(function (words) {
 				return new Promise(function (resolve) { setTimeout(function () { resolve(words); }, 30); });
@@ -690,7 +709,7 @@
 		form.addEventListener('focusin', function () { loadWords(form.dataset.src).catch(function () {}); }, { once: true });
 		copyLinkButton(form);
 		var p = params();
-		var shared = p && p.get('s') ? rot13((p.get('s') || '').toLowerCase()).split('-') : null;
+		var shared = p && p.get('game') ? rot13(p.get('game').toLowerCase()).split('-') : null;
 		if (shared || (p && p.get('g'))) {
 			var g = shared ? shared[0] : p.get('g');
 			form.guesses.value = (g || '').split('.').filter(function (w) { return /^[a-z]{5}$/.test(w); }).join(' ');
@@ -898,7 +917,7 @@
 			var p = pattern();
 			var clue = (form.clue.value || '').trim().slice(0, 120);
 			if (p.length < 2) { message(out, 'Type the answer length (e.g. 5) or a pattern like c???e.'); return; }
-			setParams({ clue: clue, p: p });
+			setParams({ clue: clue, pat: p });
 			message(out, 'Searching...');
 			fetch(window.wmConfig.rest + '?mode=clue&letters=' + encodeURIComponent(p) + '&clue=' + encodeURIComponent(clue)).then(function (r) {
 				return r.json().then(function (j) { return [r.ok, j]; });
@@ -921,13 +940,15 @@
 		});
 		copyLinkButton(form);
 		var p = params();
-		if (p && p.get('p')) {
+		if (p && p.get('pat')) {
 			form.clue.value = (p.get('clue') || '').slice(0, 120);
-			form.pattern.value = (p.get('p') || '').toLowerCase().replace(/[^a-z?]/g, '').slice(0, 15);
+			form.pattern.value = (p.get('pat') || '').toLowerCase().replace(/[^a-z?]/g, '').slice(0, 15);
 			form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
 		}
 	}
 
+	// Analytics reports a form's address; point it at the page itself, without the visitor's letters.
+	document.querySelectorAll('form[data-wm]').forEach(function (f) { f.setAttribute('action', location.pathname); });
 	document.querySelectorAll('[data-wm="analyzer"]').forEach(initAnalyzer);
 	document.querySelectorAll('[data-wm="clue"]').forEach(initClue);
 	document.querySelectorAll('[data-wm="puzzle"]').forEach(initPuzzle);
