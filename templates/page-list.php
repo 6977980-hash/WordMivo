@@ -103,11 +103,16 @@ get_header();
 	<section class="wm-section wm-prose">
 		<h2>How to use the <?php echo esc_html( $len ); ?> letter word finder</h2>
 		<ol>
-			<li><strong>Known letters:</strong> type letters you know into their boxes (green in Wordle).</li>
-			<li><strong>Must contain:</strong> letters that are in the word but you don't know where (yellow).</li>
-			<li><strong>Exclude:</strong> letters that are not in the word (gray).</li>
+			<li><strong>Known letters:</strong> type letters you know into their boxes<?php echo 5 === $len ? ' (green in Wordle)' : ''; ?>.</li>
+			<li><strong>In the word, but not in this spot:</strong> type a letter under a position where it cannot be<?php echo 5 === $len ? ' (yellow in Wordle)' : ''; ?>. For example, R in the second box finds words that have an R, but not as the second letter.</li>
+			<li><strong>Must contain:</strong> letters that are in the word when you know nothing about their place.</li>
+			<li><strong>Exclude:</strong> letters that are not in the word<?php echo 5 === $len ? ' (gray in Wordle)' : ''; ?>.</li>
 		</ol>
-		<p>Results update as you type. "Common first" sorts by how often a word appears in real English text, so likely Wordle answers rise to the top. Switch to "Scrabble score" to find high-scoring plays.</p>
+		<?php if ( 5 === $len ) : ?>
+			<p>Results update as you type. "Common first" puts likely Wordle answers at the top. Switch to "Scrabble score" to find high-scoring plays.</p>
+		<?php else : ?>
+			<p>Results update as you type. "Common first" sorts by how often a word appears in real English text, which helps with crosswords and everyday word puzzles. Switch to "Scrabble score" to find high-scoring plays.</p>
+		<?php endif; ?>
 	</section>
 	<?php endif; ?>
 
@@ -129,6 +134,8 @@ get_header();
 		<?php endif; ?>
 	</section>
 	<?php endif; ?>
+
+	<?php require __DIR__ . '/part-next.php'; ?>
 
 	<?php echo Ads::slot( 'bottom' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in Ads::slot(). ?>
 

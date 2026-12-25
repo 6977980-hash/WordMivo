@@ -116,7 +116,7 @@ function wordmivo_footer_links(): void {
 		}
 	}
 	foreach ( $groups as $label => $links ) {
-		printf( '<nav class="wm-footer-group" aria-label="%1$s"><p class="wm-footer-title">%1$s</p><ul>', esc_attr( $label ) );
+		printf( '<nav class="wm-footer-group" aria-label="Footer: %1$s"><p class="wm-footer-title">%1$s</p><ul>', esc_attr( $label ) );
 		foreach ( $links as $text => $url ) {
 			printf( '<li><a href="%s">%s</a></li>', esc_url( $url ), esc_html( $text ) );
 		}

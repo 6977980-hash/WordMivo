@@ -606,12 +606,12 @@ class Pages {
 			case 'word':
 				return Words::description( Words::get( $spec['x'] ) );
 			case 'hub':
-				return "Find {$n}-letter words fast. Filter by known letters, positions and excluded letters, with common words first. Great for Wordle, Scrabble and crosswords.";
+				return "Find {$n}-letter words fast. Filter by known letters, positions and excluded letters, with common words first. Great for " . ( 5 === (int) $spec['len'] ? 'Wordle, Scrabble and crosswords.' : 'Scrabble, crosswords and other word games.' );
 			case 'tool':
 				return self::tool_description( $spec['x'] );
 		}
 		$count = number_format_i18n( self::count( $spec ) );
-		return "All {$count} " . self::phrase( $spec ) . ', common words first, with Scrabble scores. Filter the list by letter and position for Wordle and word games.';
+		return "All {$count} " . self::phrase( $spec ) . ', common words first, with Scrabble scores. Filter the list by letter and position for ' . ( 5 === (int) $spec['len'] ? 'Wordle and word games.' : 'crosswords and word games.' );
 	}
 
 	public static function tool_description( string $tool ): string {
@@ -671,7 +671,7 @@ class Pages {
 				$faq[] = array( 'What is a good 5 letter word to start Wordle?', 'Start with a common word that uses five different, frequent letters, such as CRANE, SLATE, TRACE or CRATE. They test the vowels A and E plus the most common consonants R, S, T, L and N.' );
 			}
 			$faq[] = array( "How do I find {$n} letter words with certain letters?", 'Type the letters you know into their boxes, add letters that must appear anywhere in "Must contain", and letters to skip in "Exclude". The list updates as you type, with common words first.' );
-			$faq[] = array( 'Are all these words valid in Wordle and Scrabble?', 'Every word here is in the ENABLE dictionary, which most word games are based on. Each game has its own list, so a rare word may still be refused; the common words shown first are the safest picks.' );
+			$faq[] = array( 5 === $n ? 'Are all these words valid in Wordle and Scrabble?' : 'Are all these words valid in Scrabble and other word games?', 'Every word here is in the ENABLE dictionary, which most word games are based on. Each game has its own list, so a rare word may still be refused; the common words shown first are the safest picks.' );
 		} elseif ( 'tool' !== $spec['type'] ) {
 			$phrase = self::phrase( $spec );
 			$faq[]  = array( 'How many ' . $phrase . ' are there?', "There are {$total} {$phrase} in WordMivo's list, of which {$words['n_common']} are " . ( 5 === $n ? 'likely Wordle answers.' : 'common words.' ) );
@@ -680,6 +680,70 @@ class Pages {
 			}
 		}
 		return $faq;
+	}
+
+	/** What each "Useful next" target offers: slug => [ link text, why ]. Guides are the post slugs. */
+	const NEXT = array(
+		'wordle-solver'              => array( 'Wordle Solver', 'enter your guesses and colours to see every answer that still fits.' ),
+		'best-wordle-starting-words' => array( 'Best Wordle Starting Words', 'every opener ranked by how many answers it leaves.' ),
+		'wordle-analyzer'            => array( 'Wordle Game Analyzer', 'see how good each of your guesses was.' ),
+		'anagram-solver'             => array( 'Anagram Solver', 'words that use all of your letters.' ),
+		'word-unscrambler'           => array( 'Word Unscrambler', 'every word you can make from a set of letters.' ),
+		'scrabble-word-finder'       => array( 'Scrabble Word Finder', 'the best plays from your rack, blanks included.' ),
+		'spelling-bee-solver'        => array( 'Spelling Bee Solver', 'all words and pangrams from seven letters.' ),
+		'letter-boxed-solver'        => array( 'Letter Boxed Solver', 'solutions that use all 12 letters.' ),
+		'crossword-solver'           => array( 'Crossword Clue Solver', 'find a word by its meaning and pattern.' ),
+		'wordle-word-list-download'  => array( 'Wordle Word List Download', 'the full five-letter data as free CSV files.' ),
+		'wordle-strategy'            => array( 'Wordle strategy guide', 'what worked when we played every likely answer.' ),
+		'best-second-word-wordle'    => array( 'Best second word guide', 'what to play after SLATE, CRANE, RAISE and other openers.' ),
+		'wordle-double-letters'      => array( 'Double letters guide', 'how Wordle colours repeated letters and which ones repeat most.' ),
+		'most-common-letters-in-5-letter-words' => array( 'Most common letters guide', 'letter frequency in five-letter words, position by position.' ),
+		'5-letter-words-with-most-vowels' => array( 'Words with the most vowels', 'the full list, and why vowel-heavy openers fall behind.' ),
+	);
+
+	/** Up to three next steps for a page: [ url => [ link text, why ] ]. Unpublished guides are skipped. */
+	public static function next_steps( ?array $spec ): array {
+		$tools = array(
+			'wordle-solver'              => array( 'wordle-strategy', 'best-wordle-starting-words', 'wordle-analyzer' ),
+			'anagram-solver'             => array( 'word-unscrambler', 'scrabble-word-finder' ),
+			'word-unscrambler'           => array( 'scrabble-word-finder', 'anagram-solver' ),
+			'scrabble-word-finder'       => array( 'word-unscrambler', 'anagram-solver' ),
+			'wordle-analyzer'            => array( 'wordle-strategy', 'wordle-solver', 'best-second-word-wordle' ),
+			'spelling-bee-solver'        => array( 'letter-boxed-solver', 'word-unscrambler' ),
+			'letter-boxed-solver'        => array( 'spelling-bee-solver', 'word-unscrambler' ),
+			'quordle-solver'             => array( 'wordle-solver', 'best-second-word-wordle', 'wordle-double-letters' ),
+			'best-wordle-starting-words' => array( 'best-second-word-wordle', 'wordle-solver', 'wordle-word-list-download' ),
+			'crossword-solver'           => array( 'anagram-solver', 'word-unscrambler' ),
+			'word-of-the-day'            => array( 'crossword-solver', 'word-unscrambler' ),
+			'wordle-word-list-download'  => array( 'best-wordle-starting-words', 'most-common-letters-in-5-letter-words' ),
+			'word-finder-widget'         => array( 'wordle-solver', 'wordle-word-list-download' ),
+		);
+		if ( ! $spec || 'word' === $spec['type'] ) {
+			return array();
+		}
+		if ( 'tool' === $spec['type'] ) {
+			$slugs = $tools[ $spec['x'] ] ?? array();
+		} elseif ( 5 !== (int) $spec['len'] ) {
+			$slugs = array( 'word-unscrambler', 'scrabble-word-finder', 'crossword-solver' );
+		} else {
+			$guide = 'most-common-letters-in-5-letter-words';
+			if ( 'special' === $spec['type'] ) {
+				$guide = 'with-double-letters' === $spec['x'] ? 'wordle-double-letters' : '5-letter-words-with-most-vowels';
+			}
+			$slugs = 'hub' === $spec['type'] ? array( 'wordle-solver', 'best-wordle-starting-words', $guide ) : array( 'wordle-solver', $guide );
+		}
+		$out = array();
+		foreach ( $slugs as $slug ) {
+			if ( isset( self::TOOLS[ $slug ] ) ) {
+				$out[ self::url( array( 'type' => 'tool', 'x' => $slug ) ) ] = self::NEXT[ $slug ];
+				continue;
+			}
+			$post = get_page_by_path( $slug, OBJECT, 'post' );
+			if ( $post && 'publish' === $post->post_status ) {
+				$out[ (string) get_permalink( $post ) ] = self::NEXT[ $slug ];
+			}
+		}
+		return $out;
 	}
 
 	/**

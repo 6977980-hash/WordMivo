@@ -1,4 +1,4 @@
-.wm-tool{--wm-g:#16a34a;--wm-y:#ca8a04;--wm-x:#6b7280;background:var(--surface,#f8fafc);border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:16px;margin:16px 0 24px}
+.wm-tool{--wm-g:#16a34a;--wm-tg:#15803d;--wm-ty:#eab308;--wm-tx:#5b6472;background:var(--surface,#f8fafc);border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:16px;margin:16px 0 24px}
 .wm-tool fieldset{border:0;margin:0;padding:0}
 .wm-tool legend,.wm-tool label{font-weight:600;font-size:.9rem;padding:0}
 .wm-tool label{display:flex;flex-direction:column;gap:4px;flex:1 1 140px}
@@ -6,15 +6,16 @@
 .wm-boxes,.wm-guess{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:nowrap}
 .wm-tool .wm-box,.wm-tool .wm-tile{width:48px;height:48px;padding:0;text-align:center;text-transform:uppercase;font-weight:700;font-size:1.3rem;flex:0 1 48px;min-width:0}
 .wm-tile{cursor:pointer;color:#fff!important;border:0!important}
-.wm-tile[data-state=gray]{background:var(--wm-x)!important}
-.wm-tile[data-state=yellow]{background:var(--wm-y)!important}
-.wm-tile[data-state=green]{background:var(--wm-g)!important}
+.wm-tile[data-state=gray]{background:var(--wm-tx)!important}
+.wm-tile[data-state=yellow]{background:radial-gradient(circle at 36% 88%,#1c1917 2px,transparent 2.6px),radial-gradient(circle at 64% 88%,#1c1917 2px,transparent 2.6px),var(--wm-ty)!important;color:#1c1917!important}
+.wm-tile[data-state=green]{background:linear-gradient(#fff,#fff) 50% 90%/46% 3px no-repeat,var(--wm-tg)!important}
 .wm-tile:placeholder-shown{background:var(--bg,#fff)!important;border:2px solid var(--line,#cbd5e1)!important}
 .wm-row{display:flex;flex-wrap:wrap;gap:12px}
 .wm-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .wm-btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:9999px;border:2px solid var(--primary,#4338ca);background:var(--primary,#4338ca);color:var(--on-primary,#fff);cursor:pointer}
 .wm-btn-ghost{background:transparent;color:var(--primary,#4338ca)}
 .wm-results:empty{display:none}
+.wm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wm-results{margin-top:16px}
 .wm-count{font-weight:700;margin:0 0 8px}
 .wm-words{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
@@ -58,3 +59,4 @@ span.wm-tile,button.wm-tile{width:40px;height:40px;display:inline-flex;align-ite
 .wm-wotd-word{font-size:2.4rem;font-weight:800;margin:4px 0 8px;letter-spacing:.02em}.wm-wotd-word a{text-decoration:none}
 .wm-wotd-list{list-style:none;padding:0;columns:2 180px}.wm-wotd-list li{min-height:32px}.wm-wotd-list span{color:var(--muted,#64748b);font-size:.85rem;margin-right:6px}
 .wm-downloads{padding-left:1.2em}.wm-downloads li{margin:10px 0}.wm-downloads a{font-weight:700}
+.wm-next ul{padding-left:1.2em}.wm-next li{margin:6px 0}

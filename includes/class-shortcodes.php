@@ -89,7 +89,7 @@ class Shortcodes {
 		?>
 <form class="wm-tool wm-finder" data-wm="finder" data-len="<?php echo esc_attr( $len ); ?>" data-src="<?php echo esc_attr( json_url( $len ) ); ?>" role="search" aria-label="<?php echo esc_attr( "{$len} letter word finder" ); ?>">
 	<fieldset class="wm-known">
-		<legend>Known letters (green)</legend>
+		<legend>Known letters<?php echo 5 === $len ? ' (green)' : ''; ?></legend>
 		<div class="wm-boxes">
 			<?php for ( $i = 0; $i < $len; $i++ ) : ?>
 				<input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" class="wm-box" name="k<?php echo esc_attr( $i ); ?>" aria-label="<?php echo esc_attr( 'Letter ' . ( $i + 1 ) ); ?>" value="<?php echo esc_attr( $prefill['known'][ $i ] ?? '' ); ?>">
@@ -97,7 +97,7 @@ class Shortcodes {
 		</div>
 	</fieldset>
 	<fieldset class="wm-known">
-		<legend>In the word, but not in this spot (yellow)</legend>
+		<legend>In the word, but not in this spot<?php echo 5 === $len ? ' (yellow)' : ''; ?></legend>
 		<div class="wm-boxes">
 			<?php for ( $i = 0; $i < $len; $i++ ) : ?>
 				<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="5" class="wm-box wm-notat" name="y<?php echo esc_attr( $i ); ?>" aria-label="<?php echo esc_attr( 'Letters not in position ' . ( $i + 1 ) ); ?>">
@@ -108,7 +108,7 @@ class Shortcodes {
 		<label>Must contain (anywhere)
 			<input type="text" name="include" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="<?php echo esc_attr( $len ); ?>" value="<?php echo esc_attr( $prefill['include'] ); ?>" placeholder="e.g. ae">
 		</label>
-		<label>Exclude (gray)
+		<label>Exclude<?php echo 5 === $len ? ' (gray)' : ''; ?>
 			<input type="text" name="exclude" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="26" placeholder="e.g. rst">
 		</label>
 		<label>Sort
@@ -127,7 +127,7 @@ class Shortcodes {
 		<button type="reset" class="wm-btn wm-btn-ghost">Reset</button>
 		<button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button>
 	</div>
-	<div class="wm-results" aria-live="polite"></div>
+	<div class="wm-results"></div>
 </form>
 		<?php
 		return (string) ob_get_clean();
@@ -138,7 +138,7 @@ class Shortcodes {
 		ob_start();
 		?>
 <div class="wm-tool wm-wordle" data-wm="wordle" data-src="<?php echo esc_attr( json_url( 5 ) ); ?>">
-	<p class="wm-help">Type each guess, then tap a tile to set its colour: gray, yellow, green. Press the button with no guesses to see the best starting words.</p>
+	<p class="wm-help">Type each guess, then tap a tile to set its colour: gray, yellow (two dots) or green (a line). Press the button with no guesses to see the best starting words.</p>
 	<div class="wm-grid" role="group" aria-label="Your guesses">
 		<?php for ( $r = 0; $r < 6; $r++ ) : ?>
 			<div class="wm-guess" data-row="<?php echo esc_attr( $r ); ?>">
@@ -154,7 +154,7 @@ class Shortcodes {
 		<button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button>
 	</div>
 	<label class="wm-check"><input type="checkbox" name="hard" value="1"> Hard mode (only suggest words that could be the answer)</label>
-	<div class="wm-results" aria-live="polite"></div>
+	<div class="wm-results"></div>
 </div>
 		<?php
 		return (string) ob_get_clean();
@@ -182,7 +182,7 @@ class Shortcodes {
 	</label>
 	<?php endif; ?>
 	<div class="wm-actions"><button type="submit" class="wm-btn"><?php echo esc_html( $labels[ $mode ][1] ); ?></button><button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button></div>
-	<div class="wm-results" aria-live="polite"></div>
+	<div class="wm-results"></div>
 </form>
 		<?php
 		return (string) ob_get_clean();
@@ -207,7 +207,7 @@ class Shortcodes {
 			. '<div class="wm-row">' . self::text_input( 'answer', "The day's answer", 5, 'e.g. pious' ) . '</div>'
 			. '<p class="wm-note">Tip: leave the answer empty if you solved it; we use your last guess.</p>'
 			. '<div class="wm-actions"><button type="submit" class="wm-btn">Analyze my game</button><button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button></div>'
-			. '<div class="wm-results" aria-live="polite"></div></form>';
+			. '<div class="wm-results"></div></form>';
 	}
 
 	const DATASET = array(
@@ -288,7 +288,7 @@ class Shortcodes {
 			. '<div class="wm-row">' . self::text_input( 'pattern', 'Answer length or pattern', 15, 'e.g. 5 or c???e', ' required' ) . '</div>'
 			. '<p class="wm-note">Use ? for unknown letters. Type just a number if you only know the length.</p>'
 			. '<div class="wm-actions"><button type="submit" class="wm-btn">Find answers</button><button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button></div>'
-			. '<div class="wm-results" aria-live="polite"></div></form>';
+			. '<div class="wm-results"></div></form>';
 	}
 
 	/** Spelling Bee solver. */
@@ -297,7 +297,7 @@ class Shortcodes {
 		return '<form class="wm-tool wm-puzzle" data-wm="puzzle" data-mode="bee" role="search">'
 			. '<div class="wm-row">' . self::text_input( 'center', 'Centre letter', 1, 'e.g. a', ' required pattern="[A-Za-z]"' ) . self::text_input( 'outer', 'The other 6 letters', 6, 'e.g. lpnetc', ' required pattern="[A-Za-z]{6}"' ) . '</div>'
 			. '<div class="wm-actions"><button type="submit" class="wm-btn">Find words</button><button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button></div>'
-			. '<div class="wm-results" aria-live="polite"></div></form>';
+			. '<div class="wm-results"></div></form>';
 	}
 
 	/** Letter Boxed solver. */
@@ -310,7 +310,7 @@ class Shortcodes {
 		return '<form class="wm-tool wm-puzzle" data-wm="puzzle" data-mode="boxed" role="search">'
 			. '<div class="wm-row wm-sides">' . $sides . '</div>'
 			. '<div class="wm-actions"><button type="submit" class="wm-btn">Solve</button><button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button></div>'
-			. '<div class="wm-results" aria-live="polite"></div></form>';
+			. '<div class="wm-results"></div></form>';
 	}
 
 	/** Quordle / Octordle: shared guesses, colours per board. */
@@ -319,7 +319,7 @@ class Shortcodes {
 		return '<div class="wm-tool wm-multi" data-wm="multi" data-src="' . esc_attr( json_url( 5 ) ) . '">'
 			. '<div class="wm-row"><label>Game<select name="boards"><option value="4">Quordle (4 boards)</option><option value="8">Octordle (8 boards)</option></select></label>'
 			. self::text_input( 'guess', 'Add a guess', 5, 'e.g. crane', ' pattern="[A-Za-z]{5}"' ) . '</div>'
-			. '<p class="wm-help">Add each guess, then tap its tiles on every board to match the colours you got. Boards you solved turn green.</p>'
+			. '<p class="wm-help">Add each guess, then tap its tiles on every board to match the colours you got (a line marks green, two dots mark yellow). Boards you solved turn green.</p>'
 			. '<div class="wm-actions"><button type="button" class="wm-btn" data-action="add">Add guess</button><button type="button" class="wm-btn wm-btn-ghost" data-action="undo">Remove last</button><button type="button" class="wm-btn wm-btn-ghost" data-action="copy">Copy link</button></div>'
 			. '<div class="wm-best-multi" aria-live="polite"></div>'
 			. '<div class="wm-boards"></div></div>';

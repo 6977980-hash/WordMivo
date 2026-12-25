@@ -73,6 +73,12 @@
 		};
 	}
 
+	/** Letters the visitor both asked for and excluded; finderFilter keeps them in. */
+	function clashingLetters(known, include, exclude, notAt) {
+		var wanted = known.join('') + include + (notAt || []).join('');
+		return exclude.split('').filter(function (l, i) { return wanted.indexOf(l) !== -1 && exclude.indexOf(l) === i; });
+	}
+
 	/** Words consistent with every [guess, colours] pair. */
 	function wordleCandidates(words, rows) {
 		return words.filter(function (w) {
@@ -209,6 +215,37 @@
 		}).sort(function (a, b) { return a[1] - b[1]; }).slice(0, n).map(function (x) { return x[0]; });
 	}
 
+	/**
+	 * Clean up an analyzer game. text: what the visitor typed; valid: function telling whether we
+	 * know a word. Stops at the solving guess and says what was left out or looks wrong.
+	 */
+	function readGame(text, answer, valid) {
+		var typed = (text || '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+		var guesses = typed.filter(function (w) { return w.length === 5; });
+		var odd = typed.filter(function (w) { return w.length !== 5; });
+		var notes = [];
+		answer = answer || guesses[Math.min(guesses.length, 6) - 1] || '';
+		var end = guesses.indexOf(answer);
+		if (odd.length) { notes.push('Left out, because it does not have five letters: ' + upperList(odd) + '.'); }
+		if (end !== -1 && end < guesses.length - 1) {
+			notes.push(answer.toUpperCase() + ' was the answer, so the game ended there. Guesses after it are not scored.');
+			guesses = guesses.slice(0, end + 1);
+		}
+		if (guesses.length > 6) {
+			notes.push('Wordle has six guesses, so only the first six are scored.');
+			guesses = guesses.slice(0, 6);
+		}
+		if (valid) {
+			var unknown = guesses.concat(answer).filter(function (w, i, all) { return w && !valid(w) && all.indexOf(w) === i; });
+			if (unknown.length) { notes.push('Not in our word list: ' + upperList(unknown) + '. Check the spelling; Wordle may not accept ' + (unknown.length === 1 ? 'it' : 'them') + '.'); }
+		}
+		return { guesses: guesses, answer: answer, notes: notes };
+	}
+
+	function upperList(words) {
+		return words.slice(0, 8).map(function (w) { return w.slice(0, 15).toUpperCase(); }).join(', ');
+	}
+
 	/* Share links: pattern helpers kept pure for tests. */
 	function encodeGuesses(rows) {
 		var codes = { gray: '0', yellow: '1', green: '2' };
@@ -232,6 +269,8 @@
 		foundText: foundText,
 		checkGuess: checkGuess,
 		finderFilter: finderFilter,
+		clashingLetters: clashingLetters,
+		readGame: readGame,
 		wordleCandidates: wordleCandidates,
 		bestGuesses: bestGuesses,
 		expectedLeft: expectedLeft,
@@ -306,6 +345,12 @@
 	function message(box, text) {
 		box.textContent = '';
 		box.appendChild(el('p', 'wm-note', text));
+		announce(box, text);
+	}
+
+	/** Tell screen readers the short outcome only; the result list itself is not read out. */
+	function announce(box, text) {
+		if (box.wmLive) { box.wmLive.textContent = text; }
 	}
 
 	function moveFocus(inputs, i) {
@@ -361,6 +406,7 @@
 		var notAt = Array.prototype.slice.call(form.querySelectorAll('.wm-notat'));
 		var out = form.querySelector('.wm-results');
 		var timer;
+		var latest = 0;
 
 		function state() {
 			return {
@@ -387,13 +433,21 @@
 		}
 		function run(reveal) {
 			var s = state();
+			var id = ++latest;
 			share(s);
 			loadWords(form.dataset.src).then(function (words) {
 				var test = finderFilter(s.known, s.include, s.exclude, s.notAt);
 				var found = words.filter(function (w) { return test(w[0]) && (!s.likely || (w[3] & LIKELY)); });
 				found = sorted(found, s.sort);
+				if (id !== latest) { return; } // Reset or a newer search came in while the list was loading.
 				out.textContent = '';
-				out.appendChild(el('p', 'wm-count', found.length + ' word' + (found.length === 1 ? '' : 's') + ' found'));
+				out.appendChild(el('p', 'wm-count', foundText(found.length)));
+				var clash = clashingLetters(s.known, s.include, s.exclude, s.notAt).join(', ').toUpperCase();
+				if (clash) {
+					clash += (clash.length === 1 ? ' is' : ' are') + ' both wanted and excluded, so the exclusion was ignored.';
+					out.appendChild(el('p', 'wm-note', clash));
+				}
+				announce(out, foundText(found.length) + (clash ? '. ' + clash : ''));
 				renderList(out, found, 300);
 				// On phones the results start below the form: bring them into view after "Find words".
 				if (reveal === true && out.getBoundingClientRect().top > window.innerHeight * 0.6) {
@@ -427,7 +481,12 @@
 		form.addEventListener('input', function (e) { if (!e.target.classList.contains('wm-box') || e.target.classList.contains('wm-notat')) { later(); } });
 		form.addEventListener('change', later);
 		form.addEventListener('submit', function (e) { e.preventDefault(); run(true); });
-		form.addEventListener('reset', function () { setTimeout(function () { out.textContent = ''; setParams({}); }, 0); });
+		form.addEventListener('reset', function () {
+			clearTimeout(timer);
+			latest++;
+			// The fields are cleared after this event.
+			setTimeout(function () { clearTimeout(timer); out.textContent = ''; announce(out, ''); setParams({}); }, 0);
+		});
 		form.addEventListener('focusin', function () { loadWords(form.dataset.src).catch(function () {}); }, { once: true });
 		copyLinkButton(form);
 	}
@@ -448,18 +507,19 @@
 			function cycle() { setTile(t, i, STATES[(STATES.indexOf(t.dataset.state) + 1) % 3]); }
 			t.addEventListener('click', function () { if (t.value) { cycle(); } });
 			t.addEventListener('keydown', function (e) {
-				if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); cycle(); }
+				if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (t.value) { cycle(); } }
 			});
 		});
 		wrap.addEventListener('focusin', function () { loadWords(wrap.dataset.src).catch(function () {}); }, { once: true });
 
 		function rows() {
 			var list = [];
-			wrap.querySelectorAll('.wm-guess').forEach(function (row) {
+			list.partial = [];
+			wrap.querySelectorAll('.wm-guess').forEach(function (row, n) {
 				var word = '';
 				var fb = [];
 				row.querySelectorAll('.wm-tile').forEach(function (t) { word += lettersOnly(t.value); fb.push(t.dataset.state); });
-				if (word.length === 5) { list.push([word, fb]); }
+				if (word.length === 5) { list.push([word, fb]); } else if (word.length) { list.partial.push(n + 1); }
 			});
 			return list;
 		}
@@ -474,13 +534,23 @@
 			}).then(function (words) {
 				var likelyAll = words.filter(function (w) { return w[3] & LIKELY; }).map(function (w) { return w[0]; });
 				out.textContent = '';
+				if (rs.partial.length) {
+					out.appendChild(el('p', 'wm-note', 'Guess ' + rs.partial.join(' and ') + (rs.partial.length === 1 ? ' does' : ' do') + ' not have five letters yet, so ' + (rs.partial.length === 1 ? 'it was' : 'they were') + ' left out.'));
+				}
 				if (!rs.length) {
 					var openers = bestGuesses(likelyAll, likelyAll, 10);
 					out.appendChild(el('p', 'wm-best', 'Best starting words: ' + openers.join(', ')));
 					out.appendChild(el('p', 'wm-note', 'Ranked by how many likely answers each word rules out on average.'));
+					announce(out, 'Best starting words: ' + openers.slice(0, 3).join(', '));
 					return;
 				}
 				var cands = wordleCandidates(words, rs);
+				if (!cands.length) {
+					var none = 'No word in our list fits these colours. Check each tile, above all where a letter appears twice.';
+					out.appendChild(el('p', 'wm-count', none));
+					announce(out, none);
+					return;
+				}
 				var likely = cands.filter(function (w) { return w[3] & LIKELY; });
 				var answers = (likely.length ? likely : cands).map(function (w) { return w[0]; });
 				var head = cands.length + ' possible word' + (cands.length === 1 ? '' : 's');
@@ -491,6 +561,7 @@
 					out.appendChild(el('p', 'wm-best', 'Best next guesses: ' + bestGuesses(answers, pool, 5).join(', ')));
 				}
 				renderList(out, cands, 300);
+				announce(out, out.querySelector('.wm-count').textContent + (answers.length > 1 ? '. ' + out.querySelector('.wm-best').textContent : ''));
 			}).catch(function () {
 				message(out, 'The word list is not available yet. Please try again later.');
 			});
@@ -499,6 +570,7 @@
 		wrap.querySelector('[data-action="clear"]').addEventListener('click', function () {
 			tiles.forEach(function (t, i) { t.value = ''; setTile(t, i, 'gray'); });
 			out.textContent = '';
+			announce(out, '');
 			setParams({});
 			moveFocus(tiles, 0);
 		});
@@ -544,6 +616,7 @@
 				var words = res[1].words;
 				out.textContent = '';
 				out.appendChild(el('p', 'wm-count', foundText(words.length, res[1].total)));
+				announce(out, foundText(words.length, res[1].total));
 				if (sort === 'score') {
 					renderList(out, words, 200);
 					return;
@@ -581,10 +654,6 @@
 			row.appendChild(t);
 		}
 		return row;
-	}
-
-	function wordsIn(text) {
-		return (text || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length === 5; }).slice(0, 6);
 	}
 
 	/** ROT13, so a shared analyzer link does not show the answer in plain text. */
@@ -633,9 +702,9 @@
 	function initAnalyzer(form) {
 		var out = form.querySelector('.wm-results');
 		function run() {
-			var guesses = wordsIn(form.guesses.value);
-			var answer = lettersOnly(form.answer.value);
-			if (!answer && guesses.length) { answer = guesses[guesses.length - 1]; }
+			var game = readGame(form.guesses.value, lettersOnly(form.answer.value));
+			var guesses = game.guesses;
+			var answer = game.answer;
 			if (!guesses.length || answer.length !== 5) {
 				message(out, 'Type at least one five-letter guess and the answer.');
 				return;
@@ -645,6 +714,9 @@
 			loadWords(form.dataset.src).then(function (words) {
 				return new Promise(function (resolve) { setTimeout(function () { resolve(words); }, 30); });
 			}).then(function (words) {
+				var known = {};
+				words.forEach(function (w) { known[w[0]] = 1; });
+				var notes = readGame(form.guesses.value, lettersOnly(form.answer.value), function (w) { return known[w]; }).notes;
 				var steps = analyzeGame(words, guesses, answer);
 				out.textContent = '';
 				var skill = 0, luck = 0;
@@ -666,8 +738,10 @@
 					skill += st.skill;
 					luck += st.luck;
 				});
-				var sum = el('p', 'wm-count', 'Overall: skill ' + Math.round(skill / steps.length) + '/99, luck ' + Math.round(luck / steps.length) + '/99' + (steps[steps.length - 1].solved ? ', solved in ' + steps.length + '.' : '.'));
+				var sum = el('p', 'wm-count', 'Overall: skill ' + Math.round(skill / steps.length) + '/99, luck ' + Math.round(luck / steps.length) + '/99' + (steps[steps.length - 1].solved ? ', solved in ' + steps.length + '.' : ', not solved.'));
 				out.insertBefore(sum, out.firstChild);
+				notes.forEach(function (n) { sum.insertAdjacentElement('afterend', el('p', 'wm-note', n)); });
+				announce(out, [sum.textContent].concat(notes).join(' '));
 				var avgSkill = Math.round(skill / steps.length), avgLuck = Math.round(luck / steps.length);
 				var bar = el('div', 'wm-actions');
 				var shareBtn = el('button', 'wm-btn', 'Share my result');
@@ -676,7 +750,7 @@
 				imgBtn.type = 'button';
 				var note = el('span', 'wm-copied');
 				bar.appendChild(shareBtn); bar.appendChild(imgBtn); bar.appendChild(note);
-				out.insertBefore(bar, out.children[1]);
+				sum.insertAdjacentElement('afterend', bar);
 				var text = shareText(steps, avgSkill, avgLuck);
 				shareBtn.addEventListener('click', function () {
 					var data = { title: 'My Wordle analysis', text: text, url: location.href };
@@ -751,6 +825,7 @@
 				if (!res[0]) { message(out, res[1].message || 'Something went wrong.'); return; }
 				var d = res[1];
 				out.textContent = '';
+				announce(out, mode === 'bee' ? d.count + ' words found' : d.solutions.length ? 'Solutions found, best: ' + d.solutions[0].join(', ') : 'No solution found');
 				if (mode === 'bee') {
 					var pangrams = d.words.filter(function (w) { return w[2]; });
 					var total = d.words.reduce(function (t, w) { return t + w[1]; }, 0);
@@ -803,6 +878,10 @@
 		var colours = []; // colours[board][guess] = ['gray', ...]
 
 		function nBoards() { return +select.value; }
+		function maxGuesses() { return nBoards() === 8 ? 13 : 9; }
+		var note = el('p', 'wm-note');
+		note.setAttribute('role', 'status');
+		best.parentNode.insertBefore(note, best);
 		function solvedAt(b) {
 			for (var g = 0; g < guesses.length; g++) {
 				if (colours[b][g].every(function (c) { return c === 'green'; })) { return g; }
@@ -869,7 +948,7 @@
 					var likely = cands.filter(function (w) { return w[3] & LIKELY; });
 					var show = likely.length ? likely : cands;
 					sets.push(show.map(function (w) { return w[0]; }));
-					box.appendChild(el('p', 'wm-count', show.length + ' possible'));
+					box.appendChild(el('p', 'wm-count', show.length ? show.length + ' possible' : 'No word fits. Check the colours on this board.'));
 					renderList(box, show, 12);
 				}
 				var picks = bestMulti(sets, likelyAll, 3);
@@ -879,9 +958,17 @@
 				}
 			}).catch(function () { best.textContent = 'The word list is not available yet.'; });
 		}
+		/** Quordle has 9 guesses and Octordle 13: drop the extra rows when a longer game is shown as Quordle. */
+		function trim() {
+			if (guesses.length > maxGuesses()) {
+				guesses = guesses.slice(0, maxGuesses());
+				note.textContent = 'Quordle has 9 guesses, so only the first 9 are kept.';
+			}
+		}
 		function add() {
 			var g = lettersOnly(input.value);
-			if (g.length !== 5 || guesses.length >= (nBoards() === 8 ? 13 : 9)) { input.focus(); return; }
+			note.textContent = g.length !== 5 ? 'Type a word with five letters.' : guesses.length >= maxGuesses() ? 'This game has ' + maxGuesses() + ' guesses, and all of them are filled in.' : '';
+			if (note.textContent) { input.focus(); return; }
 			guesses.push(g);
 			input.value = '';
 			render();
@@ -889,8 +976,8 @@
 		}
 		wrap.querySelector('[data-action="add"]').addEventListener('click', add);
 		input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add(); } });
-		wrap.querySelector('[data-action="undo"]').addEventListener('click', function () { guesses.pop(); render(); });
-		select.addEventListener('change', render);
+		wrap.querySelector('[data-action="undo"]').addEventListener('click', function () { note.textContent = ''; guesses.pop(); render(); });
+		select.addEventListener('change', function () { trim(); render(); });
 		wrap.addEventListener('focusin', function () { loadWords(wrap.dataset.src).catch(function () {}); }, { once: true });
 		copyLinkButton(wrap);
 
@@ -905,6 +992,7 @@
 					return /^[012]{5}$/.test(part) ? part.split('').map(function (d) { return names[+d]; }) : ['gray', 'gray', 'gray', 'gray', 'gray'];
 				});
 			});
+			trim();
 		}
 		render();
 	}
@@ -930,6 +1018,7 @@
 				var words = res[1].words;
 				out.textContent = '';
 				out.appendChild(el('p', 'wm-count', words.length ? words.length + ' possible answer' + (words.length === 1 ? '' : 's') : 'No match. Try fewer clue words or check the length.'));
+				announce(out, out.textContent);
 				var ol = el('ol', 'wm-answers');
 				words.forEach(function (w) {
 					var li = el('li');
@@ -953,6 +1042,11 @@
 
 	// Analytics reports a form's address; point it at the page itself, without the visitor's letters.
 	document.querySelectorAll('form[data-wm]').forEach(function (f) { f.setAttribute('action', location.pathname); });
+	document.querySelectorAll('.wm-tool .wm-results').forEach(function (box) {
+		box.wmLive = el('p', 'wm-sr');
+		box.wmLive.setAttribute('role', 'status');
+		box.parentNode.insertBefore(box.wmLive, box);
+	});
 	document.querySelectorAll('[data-wm="analyzer"]').forEach(initAnalyzer);
 	document.querySelectorAll('[data-wm="clue"]').forEach(initClue);
 	document.querySelectorAll('[data-wm="puzzle"]').forEach(initPuzzle);
