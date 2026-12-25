@@ -142,6 +142,7 @@ get_header();
 			<p>This solver uses our own dictionary, the public-domain ENABLE list, not the game's official word list. A few words it shows may be refused by the game, and a few accepted words may be missing. <a href="<?php echo esc_url( home_url( '/methodology/' ) ); ?>">How our word lists work</a></p>
 		<?php endif; ?>
 	</section>
+	<?php require __DIR__ . '/part-next.php'; ?>
 	<?php echo Ads::slot( 'bottom' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in Ads::slot(). ?>
 	<?php $faq = Pages::faq( $spec ); ?>
 	<?php if ( $faq ) : ?>

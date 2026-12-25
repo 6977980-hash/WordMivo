@@ -16,6 +16,7 @@ class Seo {
 		add_filter( 'document_title_separator', static fn() => '|' );
 		add_filter( 'document_title_parts', array( __CLASS__, 'title_parts' ) );
 		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
+		add_filter( 'get_the_archive_title_prefix', static fn( $prefix ) => is_category() ? '' : $prefix ); // "Wordle Guides", not "Category: Wordle Guides".
 		add_action( 'wp_head', array( __CLASS__, 'head' ), 2 );
 		add_filter( 'robots_txt', array( __CLASS__, 'robots_txt' ), 10, 2 );
 		add_action( 'wp_head', array( __CLASS__, 'icons' ), 3 );
@@ -83,7 +84,7 @@ class Seo {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
 		}
-		if ( is_search() || ( ( is_category() || is_tag() ) && self::thin_term( get_queried_object() ) ) ) {
+		if ( is_search() || is_date() || ( ( is_category() || is_tag() ) && self::thin_term( get_queried_object() ) ) ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
 		}
@@ -98,6 +99,14 @@ class Seo {
 		return $term instanceof \WP_Term && $term->count < self::MIN_TERM_POSTS;
 	}
 
+	/** A category or tag archive that may be indexed. */
+	private static function is_open_term(): bool {
+		return ( is_category() || is_tag() ) && ! self::thin_term( get_queried_object() );
+	}
+
+	/** Used for the guides category unless it has its own description in WP Admin. */
+	const GUIDES_DESCRIPTION = 'Data-based Wordle guides from WordMivo: strategy, best second words, double letters, common letters and vowels, all tested on our own word lists.';
+
 	private static function canonical(): string {
 		$spec = Pages::current();
 		if ( $spec ) {
@@ -105,6 +114,10 @@ class Seo {
 		}
 		if ( is_singular() ) {
 			return (string) wp_get_canonical_url();
+		}
+		if ( self::is_open_term() && ! is_paged() ) {
+			$link = get_term_link( get_queried_object() );
+			return is_wp_error( $link ) ? '' : (string) $link;
 		}
 		return is_front_page() ? home_url( '/' ) : '';
 	}
@@ -127,10 +140,17 @@ class Seo {
 				$description = self::PAGE_DESCRIPTIONS[ $post->post_name ];
 			}
 		}
+		if ( ! $spec && self::is_open_term() ) {
+			$term        = get_queried_object();
+			$description = wp_html_excerpt( trim( wp_strip_all_tags( $term->description ) ), 155, '...' );
+			if ( ! $description && 'wordle-guides' === $term->slug ) {
+				$description = self::GUIDES_DESCRIPTION;
+			}
+		}
 		$canonical = self::canonical();
 		$image     = self::asset_url( 'og.png' );
 
-		if ( $canonical && $spec ) {
+		if ( $canonical && ( $spec || ! is_singular() ) ) { // WordPress prints its own on posts and pages.
 			printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
 		}
 		if ( $description ) {

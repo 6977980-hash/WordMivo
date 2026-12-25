@@ -78,3 +78,27 @@ console.log('extra tests passed');
 	assert.strictEqual(W.foundText(5), '5 words found');
 	console.log('feedback and count tests passed');
 }
+
+{
+	const assert = require('assert');
+	const { checkGuess, clashingLetters, readGame, finderFilter } = require('../assets/js/wordmivo.js');
+	assert.deepStrictEqual(checkGuess('array', 'cigar'), ['gray', 'yellow', 'gray', 'green', 'gray']);
+
+	assert.deepStrictEqual(clashingLetters(['a', '', '', '', ''], 'e', 'aerst', ['', 't', '', '', '']), ['a', 'e', 't']);
+	assert.deepStrictEqual(clashingLetters(['', '', '', '', ''], 'e', 'rst', []), []);
+	assert(finderFilter(['a', '', '', '', ''], '', 'a', [])('about')); // The exclusion is ignored.
+
+	const valid = (w) => ['crane', 'slate', 'pious', 'geese'].includes(w);
+	let g = readGame('crane slate pious', '', valid);
+	assert.deepStrictEqual([g.guesses, g.answer, g.notes], [['crane', 'slate', 'pious'], 'pious', []]);
+	g = readGame('crane pious slate', 'pious', valid);
+	assert.deepStrictEqual(g.guesses, ['crane', 'pious']);
+	assert(/game ended there/.test(g.notes[0]));
+	g = readGame('zzzzz cranes slate', 'pious', valid);
+	assert.deepStrictEqual(g.guesses, ['zzzzz', 'slate']);
+	assert(/five letters: CRANES\./.test(g.notes[0]) && /Not in our word list: ZZZZZ\./.test(g.notes[1]));
+	g = readGame('crane slate geese crane slate geese crane', 'pious', valid);
+	assert(g.guesses.length === 6 && /first six/.test(g.notes[0]));
+	assert.deepStrictEqual(readGame('', '', valid), { guesses: [], answer: '', notes: [] });
+	console.log('input checks passed');
+}

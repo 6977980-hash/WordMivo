@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1
+- Finders: Wordle wording (colours, "likely Wordle answers", "Great for Wordle") only on five-letter pages. The how-to explains the "not in this spot" row. Reset also cancels a search that is still running, and a letter that is both wanted and excluded is pointed out.
+- Wordle Solver: says when no word fits the colours and when a half-typed row is left out. Quordle/Octordle: the same per board, plus notes for short words and the guess limit; a shared 13-guess game opened as Quordle keeps 9 rows.
+- Wordle Analyzer: stops at the solving guess and names words that are not five letters long or not in our word list (readGame).
+- Tiles: every colour now has at least 4.5:1 contrast, and green has a line and yellow two dots, so colour is not the only sign. Screen readers hear the result count instead of the whole list.
+- "Useful next": up to three links to fitting tools and guides on every list and tool page (Pages::next_steps).
+- Date archives are noindex. The Wordle Guides category has a canonical, a description and a clean heading.
+
 ## 0.7.0
 - Likely Wordle answers: 116 words that rank high mainly as names or nationalities, or that a family game is unlikely to pick, are left out (data/not-likely.txt), so 2,014 are left. They stay valid in every finder, list and solver. DATA_REV 4 re-marks the words in the background after deploy.
 - data/build-dataset.js rebuilds the public dataset and the opener ranking from the source lists (it was not in the repo before). RAISE stays first; page texts read the counts from data/starting-words.json.
