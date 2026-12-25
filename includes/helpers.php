@@ -200,3 +200,19 @@ function blocked_words(): array {
 function is_blocked( string $word ): bool {
 	return isset( blocked_words()[ $word ] );
 }
+
+/**
+ * Blocked words that are harmless inside a sentence ("horny plate", "retards fall", "Jews").
+ * Keep in step with TEXT_ALLOWED in data/clean_definitions.py.
+ */
+const TEXT_ALLOWED = array( 'jew', 'jews', 'homo', 'cum', 'chink', 'chinks', 'horny', 'retard', 'retards', 'prick', 'pricks' );
+
+/** True when a definition or example contains a blocked word. */
+function has_blocked_word( string $text ): bool {
+	foreach ( preg_split( '/[^a-z]+/', strtolower( $text ), -1, PREG_SPLIT_NO_EMPTY ) as $token ) {
+		if ( is_blocked( $token ) && ! in_array( $token, TEXT_ALLOWED, true ) ) {
+			return true;
+		}
+	}
+	return false;
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.8
+- Family-friendly filter: data/blocklist.txt now lists every offensive form (203 more words, with a written standard at the top of the file). Definitions, examples and synonyms are cleaned too (data/clean_definitions.py), so slurs no longer appear in the crossword solver, the word API or Word of the Day. DATA_REV 3 removes the words and syncs the definition table in the background after deploy; no import needed.
+- Dataset: 20 offensive five-letter words removed (8,582 left). The 2,130 likely answers and every opener's figures are unchanged; ranks are renumbered.
+- Analytics: GA4 gets page addresses without the query string (campaign tags stay), so letters, guesses, answers and clues are not sent.
+- Share links: "s" and "p" clashed with WordPress search and post IDs. Finders now use "sort", the analyzer "game" and the crossword solver "pat"; old links redirect (301).
+- Scrabble word finder and unscrambler: the full number of words is shown when only the first 1,000 are listed, with a sort choice (highest score or longest first). FAQ corrected; REST gains "sort" and "total".
+- Links to retired word pages inside guide posts are shown as plain text (Words::unlink_retired); the posts themselves are not edited.
+- Privacy policy lists which tools use the server, and explains page addresses and logs (PAGES_VERSION 7).
+
 ## 0.6.5
 - Word pages retired: every /word/x/ URL now answers **410 Gone** with a small noindex page linking to the word finder and solvers. Google crawled our lists, tools and guides on 8-10 Nov and left most of them "Crawled - currently not indexed" while ~12.7K noindexed word pages stayed indexed, so the thin pages are now removed outright (a GSC temporary removal for the /word/ prefix was filed on 23 Nov). Words::GONE brings them back.
 - Nothing links to word pages any more: list pages, the best starting words table, Word of the Day and the crossword clue solver show plain words; the REST word lookup returns `url: null`.

@@ -71,12 +71,12 @@ class Pages {
 			array( 'Which dictionary does the anagram solver use?', 'It uses the ENABLE word list, a public-domain list of about 173,000 words that many word games are based on, and shows common words first.' ),
 		),
 		'word-unscrambler'     => array(
-			array( 'How do I unscramble letters?', 'Type your letters in any order and press the button. You get every dictionary word of three or more letters that can be made from them, grouped by length and sorted by score.' ),
+			array( 'How do I unscramble letters?', 'Type your letters in any order and press the button. You get every dictionary word of three or more letters that can be made from them, grouped by length and sorted by score. Very long sets of letters can make thousands of words; then the first 1,000 are shown with the full number.' ),
 			array( 'Can I use each letter more than once?', 'No. Each letter you type can be used once, the same as tiles in Scrabble. Type a letter twice if you have it twice.' ),
 			array( 'Can I unscramble letters with a blank tile?', 'Yes. Use the Scrabble word finder and type ? for each blank tile, up to two.' ),
 		),
 		'scrabble-word-finder' => array(
-			array( 'How do I find the best Scrabble word from my rack?', 'Type your seven tiles, using ? for a blank. The finder lists every word you can make, sorted by its Scrabble points, so the best scoring words are at the top.' ),
+			array( 'How do I find the best Scrabble word from my rack?', 'Type your seven tiles, using ? for a blank. The finder checks every word you can make and puts the highest Scrabble scores at the top. If there are more than 1,000 words, it shows the first 1,000 and tells you the full number.' ),
 			array( 'Are the points the same as in the game?', 'Each word shows its base tile value. Premium squares on the board, such as double or triple word, are not included, and blank tiles score zero.' ),
 			array( 'Which dictionary is used?', 'The ENABLE word list. It is very close to the word lists used in Scrabble and Words With Friends, but tournament dictionaries add or drop a few words, so check a rare word if a game is close.' ),
 		),
@@ -93,6 +93,7 @@ class Pages {
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'add_rewrite_rules' ) );
 		add_filter( 'query_vars', array( __CLASS__, 'query_vars' ) );
+		add_action( 'template_redirect', array( __CLASS__, 'legacy_params' ), 0 );
 		add_action( 'template_redirect', array( __CLASS__, 'template_redirect' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'redirects' ), 2 );
 		add_filter( 'template_include', array( __CLASS__, 'template_include' ), 99 );
@@ -212,6 +213,43 @@ class Pages {
 	 * Permanent redirects for pages that should not exist on their own: retired tools,
 	 * author archives (one-author site, thin) and upper-case word URLs.
 	 */
+	/**
+	 * New query string for share links made before 0.6.8, or null. They used "s" and "p", which
+	 * WordPress reads as "search" and "post ID", so they opened the wrong page.
+	 */
+	public static function legacy_query( string $path, array $q ): ?array {
+		$q = array_filter( $q, 'is_string' );
+		if ( isset( $q['s'] ) ) {
+			$s = strtolower( $q['s'] );
+			if ( in_array( $s, array( 'az', 'score' ), true ) && array_intersect_key( $q, array_flip( array( 'k', 'y', 'in', 'ex', 'l' ) ) ) ) {
+				unset( $q['s'] );
+				return $q + array( 'sort' => $s );
+			}
+			if ( 'wordle-analyzer' === trim( $path, '/' ) && preg_match( '/^[a-z]{5}(\.[a-z]{5}){0,5}-[a-z]{5}$/', $s ) ) {
+				unset( $q['s'] );
+				return $q + array( 'game' => $s );
+			}
+		}
+		if ( isset( $q['p'] ) && 'crossword-solver' === trim( $path, '/' ) ) {
+			$p = $q['p'];
+			unset( $q['p'] );
+			return $q + array( 'pat' => $p );
+		}
+		return null;
+	}
+
+	public static function legacy_params(): void {
+		if ( ! isset( $_GET['s'] ) && ! isset( $_GET['p'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$path  = (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$query = self::legacy_query( $path, wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput
+		if ( null !== $query ) {
+			wp_safe_redirect( home_url( '/' . ltrim( $path, '/' ) ) . '?' . http_build_query( $query, '', '&', PHP_QUERY_RFC3986 ), 301 );
+			exit;
+		}
+	}
+
 	public static function redirects(): void {
 		if ( is_author() ) {
 			wp_safe_redirect( home_url( '/about/' ), 301 );
@@ -586,7 +624,7 @@ class Pages {
 			'spelling-bee-solver'  => 'Enter the seven Spelling Bee letters to see every word, pangrams first, with points for each word.',
 			'letter-boxed-solver'  => 'Enter the 12 Letter Boxed letters side by side to find every playable word and two-word solutions.',
 			'word-of-the-day'      => self::wotd_description(),
-			'wordle-word-list-download' => 'Download free Wordle word lists: all 8,602 five-letter words, 2,130 likely answers and every starting word ranked, as CSV. Free under CC BY 4.0.',
+			'wordle-word-list-download' => 'Download free Wordle word lists: all 8,582 five-letter words, 2,130 likely answers and every starting word ranked, as CSV. Free under CC BY 4.0.',
 			'word-finder-widget'   => 'Add a free word finder or Wordle solver to your website or blog: copy one line of code. Fast, ad-free widget that works on phones.',
 			'crossword-solver'     => 'Free crossword clue solver and reverse dictionary: type a clue or a meaning plus the length or known letters (c???e) to find the answer word.',
 			'best-wordle-starting-words' => 'The best Wordle starting words ranked by data: how many answers each opener leaves on average, its worst case, and where CRANE, SLATE and ADIEU rank.',

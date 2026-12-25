@@ -40,6 +40,7 @@ class Words {
 
 	public static function init(): void {
 		add_action( 'init', static fn() => add_rewrite_rule( '^word/([a-z]{2,15})/?$', 'index.php?wm_type=word&wm_x=$matches[1]', 'top' ) );
+		add_filter( 'the_content', array( __CLASS__, 'unlink_retired' ), 20 );
 	}
 
 	/** Link to a word page, or plain escaped text while word pages are gone. */
@@ -87,18 +88,33 @@ class Words {
 				continue;
 			}
 			foreach ( explode( '|', substr( $group, 2 ) ) as $sense ) {
-				$parts         = explode( '~', $sense, 2 );
-				$out[ $pos ][] = array( trim( $parts[0] ), trim( $parts[1] ?? '' ) );
+				$parts = explode( '~', $sense, 2 );
+				// definitions.tsv is already cleaned; this also covers rows not refreshed yet.
+				if ( has_blocked_word( $parts[0] ) || str_contains( $parts[0], 'ethnic slur' ) ) {
+					continue;
+				}
+				$example       = trim( $parts[1] ?? '' );
+				$out[ $pos ][] = array( trim( $parts[0] ), has_blocked_word( $example ) ? '' : $example );
 			}
 		}
 		return $out;
+	}
+
+	/** Unwrap links to retired word pages in guide posts: the word stays, the 410 link goes. */
+	public static function unlink_retired( string $html ): string {
+		if ( ! self::GONE || ! str_contains( $html, '/word/' ) ) {
+			return $html;
+		}
+		$host = preg_quote( (string) wp_parse_url( home_url(), PHP_URL_HOST ), '#' );
+		$out  = preg_replace( '#<a\s[^>]*?href=(["\'])(?:(?:https?:)?//(?:www\.)?' . $host . ')?/word/[a-z]{2,15}/?(?:[?\#][^"\']*)?\1[^>]*>(.*?)</a>#is', '$2', $html );
+		return is_string( $out ) ? $out : $html;
 	}
 
 	/** WordNet synonyms stored as the "s:" group. */
 	public static function synonyms( string $defs ): array {
 		foreach ( explode( "\t", $defs ) as $group ) {
 			if ( str_starts_with( $group, 's:' ) ) {
-				return array_values( array_filter( explode( '|', substr( $group, 2 ) ) ) );
+				return array_values( array_filter( explode( '|', substr( $group, 2 ) ), static fn( $s ) => '' !== $s && ! is_blocked( strtolower( $s ) ) && ! has_blocked_word( $s ) ) );
 			}
 		}
 		return array();

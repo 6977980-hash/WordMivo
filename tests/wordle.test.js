@@ -68,3 +68,13 @@ console.log('extra tests passed');
 	assert.strictEqual(W.expectedLeft('crane', ['crane']), 0);
 	console.log('analyzer tests passed');
 }
+
+// Greens are given before yellows: the fourth letter of ARRAY is a green A in CIGAR.
+{
+	const W = require('../assets/js/wordmivo.js');
+	assert.deepStrictEqual(W.checkGuess('array', 'cigar'), ['gray', 'yellow', 'gray', 'green', 'gray']);
+	assert.strictEqual(W.foundText(1, 1), '1 word found');
+	assert.strictEqual(W.foundText(1000, 3351), '3,351 words found, showing the first 1,000');
+	assert.strictEqual(W.foundText(5), '5 words found');
+	console.log('feedback and count tests passed');
+}

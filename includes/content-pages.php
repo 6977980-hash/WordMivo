@@ -50,7 +50,7 @@ HTML,
 <p>This page explains where WordMivo's words come from and how we sort them, so you know what you are looking at.</p>
 <h2>Word source</h2>
 <p>Our word list is based on the open-source <a href="https://github.com/dwyl/english-words" rel="nofollow">dwyl/english-words</a> list (released under the Unlicense). It contains about 370,000 English words. We add the public-domain <a href="https://github.com/dolph/dictionary" rel="nofollow">ENABLE</a> word list, the dictionary behind many Scrabble-style games, and keep only words made of the letters a to z. Only words found in ENABLE are shown on our lists and in our finders and solvers, so names and made-up strings from the raw list never appear.</p>
-<p>ENABLE is broad and includes some rare, old or specialised words. That is useful for word games, but not every word is accepted by every game: Wordle, Scrabble and other games each use their own dictionaries. We also leave out profanity, sexual slang and slurs, so the site is safe for classrooms and families.</p>
+<p>ENABLE is broad and includes some rare, old or specialised words. That is useful for word games, but not every word is accepted by every game: Wordle, Scrabble and other games each use their own dictionaries. We also leave out profanity, sexual slang and slurs, and remove them from definitions and synonyms, to keep the site suitable for classrooms and families. We check words one by one, so harmless words that only look similar stay in. If you see something we missed, please <a href="/contact/">tell us</a>.</p>
 <h2>How "common words" are chosen</h2>
 <p>We rank words using Peter Norvig's word frequency list (<a href="https://github.com/norvig/pytudes" rel="nofollow">count_1w.txt</a>, MIT licence), which counts how often words appear across a very large sample of English web text. A word is marked common if it is among the 20,000 most frequent words. On every list, common words are shown first; the full list follows in A to Z order.</p>
 <h2>Likely Wordle answers</h2>
@@ -85,13 +85,14 @@ HTML,
 <h2>No accounts</h2>
 <p>You can use every tool without signing up. We do not ask for your name, email or any other personal details unless you choose to email us.</p>
 <h2>What you type into the tools</h2>
-<p>The word finder and Wordle solver run in your browser; the letters you type are not sent to us. The anagram solver, word unscrambler and Scrabble word finder send the letters you enter to our server to look up matching words. We do not store these searches with anything that identifies you.</p>
+<p>The word finders, Wordle solver, Quordle solver and Wordle analyzer do their work in your browser. The anagram solver, word unscrambler, Scrabble word finder, Spelling Bee solver, Letter Boxed solver and crossword solver send the letters or clue you enter to our server, because the word lookup happens there. We do not keep a separate record of these searches, but they pass through the server logs described below.</p>
+<p>So that you can share or reload a search, the tools add what you entered to the page address, for example <code>?in=ee</code>. If you open, reload or share such a link, that address is sent to our server like any other page address, and anyone with the link can see what it contains.</p>
 <h2>Server logs and abuse protection</h2>
-<p>Like most websites, our hosting provider (Hostinger) keeps standard server logs, such as IP address, browser type and the pages requested, for security and troubleshooting. To protect our tools from abuse, we count requests per visitor for one minute using a one-way hash of the IP address, which is then discarded.</p>
+<p>Like most websites, our hosting provider (Hostinger) keeps standard server logs, such as IP address, browser type and the full addresses requested (including tool lookups and shared links), for security and troubleshooting. To protect our tools from abuse, we count requests per visitor for one minute using a one-way hash of the IP address, which is then discarded.</p>
 <h2>Browser storage</h2>
 <p>We store two small settings in your browser's local storage: your light or dark mode choice (<code>wm_theme</code>) and your answer to our cookie notice (<code>wm_consent</code>). They never leave your device, and you can clear them at any time in your browser settings.</p>
 <h2>Analytics cookies</h2>
-<p>If we use Google Analytics, it only loads after you click "Accept" on our cookie notice. It helps us understand which pages are useful, using cookies set by Google. If you decline, no analytics cookies are set. You can read <a href="https://policies.google.com/privacy" rel="nofollow">Google's privacy policy</a> for details.</p>
+<p>If we use Google Analytics, it only loads after you click "Accept" on our cookie notice. It helps us understand which pages are useful, using cookies set by Google. We send Google the page address without the part that holds your letters, guesses or clues. If you decline, no analytics cookies are set. You can read <a href="https://policies.google.com/privacy" rel="nofollow">Google's privacy policy</a> for details.</p>
 <h2>Advertising</h2>
 <p>We may show ads in the future to keep WordMivo free. If we do, we will update this policy before ads appear and ask for consent where the law requires it.</p>
 <h2>Children</h2>
@@ -128,7 +129,7 @@ HTML,
 	);
 }
 
-const PAGES_VERSION = '6';
+const PAGES_VERSION = '7';
 
 /**
  * Create missing pages, and refresh pages we created earlier as long as nobody has
