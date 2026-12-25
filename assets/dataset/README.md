@@ -5,7 +5,7 @@ Free, ready-to-use data about five-letter English words, from [WordMivo](https:/
 | File | Rows | What it is |
 |---|---|---|
 | `five-letter-words.csv` | 8,582 | Every five-letter word in the ENABLE word list (offensive words removed), with Scrabble score, English frequency rank and whether it is a likely Wordle answer |
-| `likely-wordle-answers.txt` | 2,130 | Our estimate of likely Wordle answers, one per line, A to Z |
+| `likely-wordle-answers.txt` | 2,014 | Our estimate of likely Wordle answers, one per line, A to Z |
 | `wordle-starting-words-ranked.csv` | 8,582 | Every five-letter word ranked as a Wordle opening guess |
 
 ## Columns
@@ -28,8 +28,8 @@ Free, ready-to-use data about five-letter English words, from [WordMivo](https:/
 
 - Words: the ENABLE word list (public domain), with profanity, sexual slang and slurs removed.
 - Frequency: Peter Norvig's `count_1w.txt` from [norvig/pytudes](https://github.com/norvig/pytudes) (MIT License, Copyright (c) 2010-2017 Peter Norvig).
-- Likely answers: our own estimate, not the official answer list. A word is included when it is in ENABLE, is among the 40,000 most frequent English words, and is not a simple plural or past tense.
-- Openers: each word was played as a first guess against all 2,130 likely answers using Wordle's colour rules (repeated letters handled as in the game).
+- Likely answers: our own estimate, not the official answer list. A word is included when it is in ENABLE, is among the 40,000 most frequent English words, and is not a simple plural or past tense. About 120 words that are common mainly as names or nationalities, or that a family game is unlikely to pick, are left out.
+- Openers: each word was played as a first guess against all 2,014 likely answers using Wordle's colour rules (repeated letters handled as in the game).
 
 Wordle is a trademark of The New York Times Company. This dataset is independent and not affiliated with it.
 

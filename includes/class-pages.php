@@ -622,9 +622,9 @@ class Pages {
 			'scrabble-word-finder' => 'Find the best Scrabble words from your rack, including up to two blank tiles, with scores.',
 			'wordle-analyzer'      => 'Free Wordle game analysis: enter your guesses and the answer to get a skill and luck score for every guess, and the best guess you could have played.',
 			'spelling-bee-solver'  => 'Enter the seven Spelling Bee letters to see every word, pangrams first, with points for each word.',
-			'letter-boxed-solver'  => 'Enter the 12 Letter Boxed letters side by side to find every playable word and two-word solutions.',
+			'letter-boxed-solver'  => 'Enter the 12 Letter Boxed letters side by side to find every playable word and the solutions with the fewest words.',
 			'word-of-the-day'      => self::wotd_description(),
-			'wordle-word-list-download' => 'Download free Wordle word lists: all 8,582 five-letter words, 2,130 likely answers and every starting word ranked, as CSV. Free under CC BY 4.0.',
+			'wordle-word-list-download' => 'Download free Wordle word lists: all ' . number_format_i18n( Shortcodes::opener_data()['guesses'] ?? 0 ) . ' five-letter words, ' . number_format_i18n( Shortcodes::opener_data()['answers'] ?? 0 ) . ' likely answers and every starting word ranked, as CSV. Free under CC BY 4.0.',
 			'word-finder-widget'   => 'Add a free word finder or Wordle solver to your website or blog: copy one line of code. Fast, ad-free widget that works on phones.',
 			'crossword-solver'     => 'Free crossword clue solver and reverse dictionary: type a clue or a meaning plus the length or known letters (c???e) to find the answer word.',
 			'best-wordle-starting-words' => 'The best Wordle starting words ranked by data: how many answers each opener leaves on average, its worst case, and where CRANE, SLATE and ADIEU rank.',
@@ -643,7 +643,7 @@ class Pages {
 		$days = Words::word_of_the_day();
 		$word = reset( $days );
 		$w    = $word ? Words::get( $word ) : null;
-		return $w ? fit_description( array( sprintf( "Today's word is %s: %s.", ucfirst( $word ), Words::first_definition( $w ) ), 'Learn a new English word every day with its meaning, an example and its Scrabble score.' ) ) : 'Learn a new English word every day with its meaning, an example and its Scrabble score.';
+		return $w ? fit_description( array( sprintf( "Today's word is %s: %s.", ucfirst( $word ), Words::featured_meaning( $w )[1] ), 'Learn a new English word every day with its meaning, an example and its Scrabble score.' ) ) : 'Learn a new English word every day with its meaning, an example and its Scrabble score.';
 	}
 
 	/**
@@ -663,7 +663,7 @@ class Pages {
 		$ex    = implode( ', ', array_slice( wp_list_pluck( $words['common'], 'word' ), 0, 5 ) );
 		$faq   = array();
 		if ( 'hub' === $spec['type'] ) {
-			$faq[] = array( "How many {$n} letter words are there?", "WordMivo's list has {$total} {$n}-letter English words. {$words['n_common']} of them are " . ( 5 === $n ? 'likely Wordle answers (common dictionary words that are not plurals or past tenses).' : 'common everyday words.' ) );
+			$faq[] = array( "How many {$n} letter words are there?", "WordMivo's list has {$total} {$n}-letter English words. {$words['n_common']} of them are " . ( 5 === $n ? 'likely Wordle answers (common dictionary words that are not names, plurals or past tenses).' : 'common everyday words.' ) );
 			if ( $ex ) {
 				$faq[] = array( "What are the most common {$n} letter words?", "The most common {$n}-letter words in English include {$ex}." );
 			}

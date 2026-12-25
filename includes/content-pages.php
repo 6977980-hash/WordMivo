@@ -28,7 +28,7 @@ function standard_pages(): array {
 <li><strong>Wordle game analyzer</strong>: get a skill and luck score for every guess you played.</li>
 <li><strong>Puzzle solvers</strong> for Spelling Bee, Letter Boxed, Quordle and Octordle.</li>
 <li><strong>Anagram solver, word unscrambler and Scrabble word finder</strong>, including blank tiles.</li>
-<li><strong>Word pages</strong> with the meaning, Scrabble score and anagrams of any word.</li>
+<li><strong>Crossword clue solver and Word of the Day</strong>, with word meanings from WordNet.</li>
 <li><strong>Word lists</strong>: words that start with, end in or contain any letter, with the most common words shown first.</li>
 </ul>
 <h2>Why I built WordMivo</h2>
@@ -52,15 +52,15 @@ HTML,
 <p>Our word list is based on the open-source <a href="https://github.com/dwyl/english-words" rel="nofollow">dwyl/english-words</a> list (released under the Unlicense). It contains about 370,000 English words. We add the public-domain <a href="https://github.com/dolph/dictionary" rel="nofollow">ENABLE</a> word list, the dictionary behind many Scrabble-style games, and keep only words made of the letters a to z. Only words found in ENABLE are shown on our lists and in our finders and solvers, so names and made-up strings from the raw list never appear.</p>
 <p>ENABLE is broad and includes some rare, old or specialised words. That is useful for word games, but not every word is accepted by every game: Wordle, Scrabble and other games each use their own dictionaries. We also leave out profanity, sexual slang and slurs, and remove them from definitions and synonyms, to keep the site suitable for classrooms and families. We check words one by one, so harmless words that only look similar stay in. If you see something we missed, please <a href="/contact/">tell us</a>.</p>
 <h2>How "common words" are chosen</h2>
-<p>We rank words using Peter Norvig's word frequency list (<a href="https://github.com/norvig/pytudes" rel="nofollow">count_1w.txt</a>, MIT licence), which counts how often words appear across a very large sample of English web text. A word is marked common if it is among the 20,000 most frequent words. On every list, common words are shown first; the full list follows in A to Z order.</p>
+<p>We rank words using Peter Norvig's word frequency list (<a href="https://github.com/norvig/pytudes" rel="nofollow">count_1w.txt</a>, MIT licence), which counts how often words appear across a very large sample of English web text. A word is marked common if it is among the 20,000 most frequent words; on five-letter lists the common words are our likely Wordle answers (see below). On every list, common words are shown first; the full list follows in A to Z order.</p>
 <h2>Likely Wordle answers</h2>
-<p>Wordle answers are everyday words, and the game rarely uses plurals or past tenses as answers. So we mark a five-letter word as a likely answer when it is in the ENABLE dictionary, is among the 40,000 most frequent English words, and is not a simple plural (like "cats") or past tense (like "baked"). This gives about 2,100 words. It is our own estimate, not the official Wordle list, so treat it as a strong hint rather than a guarantee.</p>
+<p>Wordle answers are everyday words, and the game rarely uses plurals or past tenses as answers. So we mark a five-letter word as a likely answer when it is in the ENABLE dictionary, is among the 40,000 most frequent English words, and is not a simple plural (like "cats") or past tense (like "baked"). We also leave out about 120 words that are common mainly as names or nationalities (like "peter" or "welsh") or that a family game is unlikely to pick; they stay in our lists and tools. This gives about 2,000 words. It is our own estimate, not the official Wordle list, so treat it as a strong hint rather than a guarantee.</p>
 <h2>Scrabble scores</h2>
 <p>The number next to each word is its base Scrabble score using standard English tile values, before any board bonuses. In the Scrabble word finder, blank tiles score zero, as in the game.</p>
 <h2>Wordle solver logic</h2>
 <p>The Wordle solver checks every five-letter word against each guess and colour you enter, using the same rules as the game, including repeated letters. If you guess a letter twice and only one copy is coloured, the solver knows the answer has that letter exactly once.</p>
 <h2>Word meanings</h2>
-<p>Definitions on our word pages come from <a href="https://wordnet.princeton.edu/" rel="nofollow">WordNet 3.0</a>, a lexical database of English created at Princeton University (WordNet 3.0 Copyright 2006 by Princeton University; used under its licence). We show up to three senses per part of speech, with an example where WordNet has one.</p>
+<p>The meanings in our crossword clue solver and Word of the Day come from <a href="https://wordnet.princeton.edu/" rel="nofollow">WordNet 3.0</a>, a lexical database of English created at Princeton University (WordNet 3.0 Copyright 2006 by Princeton University; used under its licence).</p>
 <h2>Puzzle solvers and game analysis</h2>
 <p>The Spelling Bee, Letter Boxed, Quordle and Wordle game analysis tools use the same ENABLE dictionary and frequency data. The analyzer rates each guess by how many possible answers it would leave on average compared with the best guess we can find, and rates luck by comparing the colours you got with the other possible answers.</p>
 <h2>What we do not use</h2>
@@ -129,7 +129,7 @@ HTML,
 	);
 }
 
-const PAGES_VERSION = '7';
+const PAGES_VERSION = '8';
 
 /**
  * Create missing pages, and refresh pages we created earlier as long as nobody has
@@ -213,4 +213,55 @@ function update_privacy_passages(): void {
 		}
 	}
 	update_option( 'wordmivo_privacy_passages', 1 );
+}
+
+const GUIDES_VERSION = '1';
+
+/**
+ * Titles and excerpts to change with the guide text: [ hash of the text it replaces, old title, new title, old excerpt, new excerpt ].
+ * Empty strings mean no change. The new text of each guide is data/guides/{slug}.html.
+ */
+const GUIDES = array(
+	'5-letter-words-with-most-vowels'      => array( 'b8dd5b54fd42a2c3cba3397c13e558b4', '', '', '', '' ),
+	'most-common-letters-in-5-letter-words' => array( '6bf88f5571be2ec13f7aae72cf84cd2b', '', '', 'from 8,602 words', 'from 8,582 words' ),
+	'wordle-double-letters'                => array( '63111f9dfed88ac94599173bf081c75d', '', '', '', '' ),
+	'best-second-word-wordle'              => array( '783b85305633875e401d1858fee1cd12', '', '', 'tested on 2,130 answers', 'tested on 2,014 likely answers' ),
+	'wordle-strategy'                      => array( '7e9c8467285853b777b6d1a538af83cb', 'Wordle Strategy: How to Win Every Time (Tested on 2,130 Answers)', 'Wordle Strategy: What Works, Tested on 2,014 Likely Answers', 'Our solver won all 2,130 likely Wordle answers in 6 guesses or fewer. Here is the strategy', 'Our solver solved all 2,014 words on our list in 6 guesses or fewer. Here is the strategy' ),
+);
+
+/** Text of a guide without tags, spaces and quote styles, so the same words always give the same hash. */
+function guide_hash( string $html ): string {
+	$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	return md5( preg_replace( '/[\\s\\x{00a0}"\'\x{2018}\x{2019}\x{201c}\x{201d}]+/u', '', $text ) );
+}
+
+/**
+ * Put recalculated guide texts (data/guides) into the guide posts. A post is changed only while its
+ * words are exactly the ones the update was written for; anything edited since is left alone.
+ * WordPress keeps the old text as a revision.
+ */
+function update_guides(): void {
+	$log = array();
+	foreach ( GUIDES as $slug => $g ) {
+		$post = get_page_by_path( $slug, OBJECT, 'post' );
+		$file = WORDMIVO_DIR . "data/guides/{$slug}.html";
+		if ( ! $post || ! is_readable( $file ) ) {
+			$log[ $slug ] = 'missing';
+			continue;
+		}
+		if ( guide_hash( $post->post_content ) !== $g[0] ) {
+			$log[ $slug ] = 'kept (edited)';
+			continue;
+		}
+		$data = array(
+			'ID'           => $post->ID,
+			'post_content' => trim( (string) file_get_contents( $file ) ), // phpcs:ignore WordPress.WP.AlternativeFunctions
+			'post_title'   => $g[1] && $g[1] === $post->post_title ? $g[2] : $post->post_title,
+			'post_excerpt' => $g[3] ? str_replace( $g[3], $g[4], $post->post_excerpt ) : $post->post_excerpt,
+		);
+		$done         = wp_update_post( wp_slash( $data ), true );
+		$log[ $slug ] = is_wp_error( $done ) ? 'error' : 'updated';
+	}
+	update_option( 'wordmivo_guides_version', GUIDES_VERSION );
+	update_option( 'wordmivo_guides_log', $log, false );
 }

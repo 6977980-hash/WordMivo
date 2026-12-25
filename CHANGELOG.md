@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+- Likely Wordle answers: 116 words that rank high mainly as names or nationalities, or that a family game is unlikely to pick, are left out (data/not-likely.txt), so 2,014 are left. They stay valid in every finder, list and solver. DATA_REV 4 re-marks the words in the background after deploy.
+- data/build-dataset.js rebuilds the public dataset and the opener ranking from the source lists (it was not in the repo before). RAISE stays first; page texts read the counts from data/starting-words.json.
+- Guides: all five recalculated for the new list and kept in data/guides. update_guides() writes them into the posts once, only where the wording is exactly the old one (revisions keep the old text). The strategy guide no longer promises a win every time, states its tie-break rule and suggests TERMS for _IGHT.
+- Letter Boxed solver: three-word solutions when nothing shorter exists, the number of solutions found, and example letters that can be solved.
+- Word of the Day always shows a meaning that has an example.
+- Wordle, Quordle, Spelling Bee and Letter Boxed solvers say that they use our own dictionary, not the game's list.
+- About, Methodology and Word of the Day no longer mention the retired word pages (PAGES_VERSION 8).
+
 ## 0.6.9
 - Privacy policy: the live page was edited in WP Admin, so 0.6.8 left it alone. Its three outdated passages are now replaced once, keeping the other edits (update_privacy_passages).
 

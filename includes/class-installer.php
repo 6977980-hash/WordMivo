@@ -14,7 +14,7 @@ class Installer {
 	const DB_VERSION = '4';
 
 	/** Bump to rebuild the finder files and page counts in the background after a deploy. */
-	const DATA_REV = '3';
+	const DATA_REV = '4';
 
 	const REFRESH_HOOK = 'wordmivo_refresh_lists';
 
@@ -38,6 +38,9 @@ class Installer {
 		}
 		if ( ! get_option( 'wordmivo_privacy_passages' ) ) {
 			add_action( 'init', __NAMESPACE__ . '\\update_privacy_passages', 25 ); // After create_standard_pages, before the cache purge.
+		}
+		if ( GUIDES_VERSION !== (string) get_option( 'wordmivo_guides_version' ) ) {
+			add_action( 'init', __NAMESPACE__ . '\\update_guides', 25 );
 		}
 		// Purge the page cache once per plugin version, so cached pages pick up template changes
 		// (0.6.5: word pages turn into 410 Gone and lists stop linking to them).
@@ -73,7 +76,7 @@ class Installer {
 			}
 			update_option( 'wordmivo_words_set_added', 1 );
 		}
-		// 0.6.0: dictionary words only; 0.6.1 and 0.6.8: offensive words removed. Rebuild once, no import needed.
+		// 0.6.0: dictionary words only; 0.6.1 and 0.6.8: offensive words removed; 0.7.0: names left out of the likely answers. Rebuild once, no import needed.
 		if ( self::DATA_REV !== (string) get_option( 'wordmivo_data_rev' ) && get_option( 'wordmivo_json_files' ) && ! wp_next_scheduled( self::REFRESH_HOOK ) ) {
 			wp_schedule_single_event( time() + 30, self::REFRESH_HOOK );
 		}

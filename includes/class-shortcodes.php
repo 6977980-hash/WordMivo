@@ -239,7 +239,7 @@ class Shortcodes {
 			'@context'            => 'https://schema.org',
 			'@type'               => 'Dataset',
 			'name'                => 'WordMivo Wordle and Five-Letter Word Dataset',
-			'description'         => 'Five-letter English words with Scrabble scores and frequency ranks, an estimated list of 2,130 likely Wordle answers, and every five-letter word ranked as a Wordle starting word.',
+			'description'         => 'Five-letter English words with Scrabble scores and frequency ranks, an estimated list of ' . number_format_i18n( self::opener_data()['answers'] ?? 0 ) . ' likely Wordle answers, and every five-letter word ranked as a Wordle starting word.',
 			'url'                 => Pages::url( array( 'type' => 'tool', 'x' => 'wordle-word-list-download' ) ),
 			'license'             => 'https://creativecommons.org/licenses/by/4.0/',
 			'isAccessibleForFree' => true,
@@ -261,12 +261,12 @@ class Shortcodes {
 		}
 		$html = '<article class="wm-tool wm-wotd"><p class="wm-date">' . esc_html( wp_date( 'l, F j, Y', strtotime( (string) key( $days ) ) ) ) . '</p>'
 			. '<p class="wm-wotd-word">' . Words::link( $word ) . '</p>';
-		foreach ( $w->meanings as $pos => $senses ) {
-			$html .= '<p><em>' . esc_html( $pos ) . '</em>: ' . esc_html( $senses[0][0] ) . '</p>';
-			if ( $senses[0][1] ) {
-				$html .= '<p class="wm-note">Example: <q>' . esc_html( $senses[0][1] ) . '</q></p>';
-			}
-			break;
+		list( $pos, $meaning, $example ) = Words::featured_meaning( $w );
+		if ( $meaning ) {
+			$html .= '<p><em>' . esc_html( $pos ) . '</em>: ' . esc_html( $meaning ) . '</p>';
+		}
+		if ( $example ) {
+			$html .= '<p class="wm-note">Example: <q>' . esc_html( $example ) . '</q></p>';
 		}
 		$html .= '<p>' . esc_html( sprintf( '%d letters, %d points in Scrabble.', $w->len, $w->score ) ) . ( Words::GONE ? '' : ' ' . Words::link( $word, 'More about ' . $word ) ) . '</p></article>';
 		$past  = array_slice( $days, 1, 60, true );
@@ -305,7 +305,7 @@ class Shortcodes {
 		self::$needs_assets = true;
 		$sides = '';
 		foreach ( array( 'Top', 'Right', 'Bottom', 'Left' ) as $i => $name ) {
-			$sides .= self::text_input( 's' . $i, $name . ' side', 3, array( 'abc', 'def', 'ghi', 'jkl' )[ $i ], ' required pattern="[A-Za-z]{3}"' );
+			$sides .= self::text_input( 's' . $i, $name . ' side', 3, array( 'toe', 'rsc', 'fuw', 'dpa' )[ $i ], ' required pattern="[A-Za-z]{3}"' );
 		}
 		return '<form class="wm-tool wm-puzzle" data-wm="puzzle" data-mode="boxed" role="search">'
 			. '<div class="wm-row wm-sides">' . $sides . '</div>'
@@ -325,13 +325,22 @@ class Shortcodes {
 			. '<div class="wm-boards"></div></div>';
 	}
 
+	/** data/starting-words.json: opener ranking and word counts. */
+	public static function opener_data(): array {
+		static $data = null;
+		if ( null === $data ) {
+			$file = WORDMIVO_DIR . 'data/starting-words.json';
+			$data = is_readable( $file ) ? (array) json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+		return $data;
+	}
+
 	/**
-	 * Best starting words, from data/starting-words.json (computed offline from our
-	 * likely-answer list with the same feedback rules as the solver).
+	 * Best starting words, computed offline by data/build-dataset.js from our
+	 * likely-answer list with the same feedback rules as the solver.
 	 */
 	public static function openers(): string {
-		$file = WORDMIVO_DIR . 'data/starting-words.json';
-		$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$data = self::opener_data();
 		if ( ! $data ) {
 			return '';
 		}
@@ -351,7 +360,7 @@ class Shortcodes {
 			. '<p>We tested all ' . esc_html( number_format_i18n( $data['guesses'] ) ) . ' five-letter dictionary words as openers against every likely answer. Lower "answers left" is better.</p>'
 			. $table( array_slice( $data['top'], 0, 25 ), false )
 			. '<h2>Best starting words that can also be the answer</h2>'
-			. '<p>These are common words, so they also give you a small chance of winning in one.</p>'
+			. '<p>These words are on our own list of likely answers, so they also give you a small chance of winning in one.</p>'
 			. $table( array_slice( $data['top_answers'], 0, 15 ), false )
 			. '<h2>How popular openers compare</h2>'
 			. '<p>Where the starting words people talk about most land among all ' . esc_html( number_format_i18n( $data['guesses'] ) ) . ' words.</p>'

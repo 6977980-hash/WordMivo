@@ -1,0 +1,230 @@
+<p><strong>Quick answer:</strong> no strategy can promise a win every day, but one comes close in our tests. Open with a word made of five different common letters (such as SLATE, CRANE or RAISE), use your second guess to test new letters instead of trying to win, and only go for the answer once you are down to a handful of options. Played this way, our solver solved all 2,014 words on our likely-answers list in six guesses or fewer, with an average of 3.4 guesses.</p>
+<p>Most Wordle strategy articles are tips from people who play a lot. This one is built on tests. We played a full game of Wordle against every one of our 2,014 likely answers, using different starting words and different styles of play, and counted exactly how many guesses each one took and how many games it lost.</p>
+<h2>The strategy that solved every word on our list</h2>
+<p>Here is the method our solver used. It is simple enough to follow in your head:</p>
+<ol>
+<li><strong>Guess 1: a strong starter.</strong> Five different letters, all from the most common group (E, A, R, O, T, I, L, S, N).</li>
+<li><strong>Guess 2 and later: split the answers.</strong> Pick the guess that leaves the fewest possible answers on average, even if it cannot be the answer itself. Often that means a word full of letters you have not tried yet.</li>
+<li><strong>Go for the win when two or fewer answers are left.</strong> At that point, just guess one of them.</li>
+</ol>
+<p>This is how the games finished, starting with SLATE:</p>
+<table>
+<thead>
+<tr>
+<th>Solved in</th>
+<th>Games</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 guess</td>
+<td>1</td>
+<td>0.05%</td>
+</tr>
+<tr>
+<td>2 guesses</td>
+<td>79</td>
+<td>3.9%</td>
+</tr>
+<tr>
+<td>3 guesses</td>
+<td>1,108</td>
+<td>55.0%</td>
+</tr>
+<tr>
+<td>4 guesses</td>
+<td>789</td>
+<td>39.2%</td>
+</tr>
+<tr>
+<td>5 guesses</td>
+<td>36</td>
+<td>1.8%</td>
+</tr>
+<tr>
+<td>6 guesses</td>
+<td>1</td>
+<td>0.05%</td>
+</tr>
+<tr>
+<td>Lost (more than 6)</td>
+<td>0</td>
+<td>0%</td>
+</tr>
+</tbody>
+</table>
+<p>More than half of the games were won in three guesses, and none were lost. Our list is an estimate, so a real answer that is not on it can still catch you out. You do not need to do the maths yourself: the <a href="/wordle-solver/">Wordle Solver</a> shows the possible answers and ranks the best next guess for you after every move.</p>
+<h2>Why "always guess a possible answer" loses games</h2>
+<p>Most people play differently. After each guess they type in the most familiar word that still fits the colours. That feels natural, but it is a weaker strategy. We tested it too, by always guessing the most common word that could still be the answer:</p>
+<table>
+<thead>
+<tr>
+<th>Style of play (starting with RAISE)</th>
+<th>Average guesses</th>
+<th>Won in 3 or fewer</th>
+<th>Games lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Split the answers (our solver, normal mode)</td>
+<td>3.42</td>
+<td>57.3%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Split the answers, but every guess must fit the clues (hard mode style)</td>
+<td>3.55</td>
+<td>50.8%</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Always guess the most common word that fits</td>
+<td>3.81</td>
+<td>41.1%</td>
+<td>22</td>
+</tr>
+</tbody>
+</table>
+<p>Guessing only words that fit the clues lost 22 games out of 2,014. That is about one loss every 90 games, enough to break a long streak every three months or so. Using a "spare" guess to test new letters fixes almost all of them.</p>
+<h2>The word traps that break streaks</h2>
+<p>Almost every lost game has the same cause: a group of answers that differ by only one letter. Once you have four greens, you can only try one of them per guess, and there may be more options than guesses left. These are the biggest traps among the 2,014 likely answers:</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Possible answers</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>_IGHT</td>
+<td>9</td>
+<td>EIGHT, FIGHT, LIGHT, MIGHT, NIGHT, RIGHT, SIGHT, TIGHT</td>
+</tr>
+<tr>
+<td>_OUND</td>
+<td>8</td>
+<td>BOUND, FOUND, HOUND, MOUND, POUND, ROUND, SOUND, WOUND</td>
+</tr>
+<tr>
+<td>_ATCH</td>
+<td>7</td>
+<td>BATCH, CATCH, HATCH, LATCH, MATCH, PATCH, WATCH</td>
+</tr>
+<tr>
+<td>SHA_E</td>
+<td>7</td>
+<td>SHADE, SHAKE, SHALE, SHAME, SHAPE, SHARE, SHAVE</td>
+</tr>
+<tr>
+<td>_OUGH</td>
+<td>5</td>
+<td>BOUGH, COUGH, DOUGH, ROUGH, TOUGH</td>
+</tr>
+<tr>
+<td>_OWER</td>
+<td>5</td>
+<td>BOWER, LOWER, MOWER, POWER, TOWER</td>
+</tr>
+<tr>
+<td>_ROWN</td>
+<td>5</td>
+<td>BROWN, CROWN, DROWN, FROWN, GROWN</td>
+</tr>
+<tr>
+<td>_ABLE</td>
+<td>5</td>
+<td>CABLE, FABLE, GABLE, SABLE, TABLE</td>
+</tr>
+<tr>
+<td>_ASTE</td>
+<td>5</td>
+<td>CASTE, HASTE, PASTE, TASTE, WASTE</td>
+</tr>
+</tbody>
+</table>
+<p>In total, 294 likely answers belong to a group of four or more words like these. The fix is to stop guessing them one by one. If you are stuck on _ATCH with guesses to spare, a word like <strong>CLAMP</strong> tests C, L, M and P at once. On _IGHT, <strong>TERMS</strong> works well: it tests E, R, M and S for the first letter, and its T comes up green only for TIGHT. That leaves just FIGHT, LIGHT, NIGHT and WIGHT to separate. On _OUND, <strong>FRESH</strong> or <strong>SWAMP</strong> covers four of the missing letters. One "wasted" guess like this usually tells you the answer for the next one.</p>
+<p>You can list every word that fits your pattern in the <a href="/">5 letter word finder</a>: put your green letters in place and leave the unknown box empty. Lists like <a href="/5-letter-words-ending-in-h/">5 letter words ending in H</a> and <a href="/5-letter-words-ending-in-d/">ending in D</a> help too.</p>
+<h2>The best starting words, tested over full games</h2>
+<p>We also played full games with different first words. The usual top picks are almost tied. The famous vowel-heavy starters are clearly behind:</p>
+<table>
+<thead>
+<tr>
+<th>Starting word</th>
+<th>Average guesses</th>
+<th>Won in 3 or fewer</th>
+<th>Games lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SLATE</td>
+<td>3.39</td>
+<td>59.0%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>CRANE</td>
+<td>3.39</td>
+<td>59.3%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>RAISE</td>
+<td>3.42</td>
+<td>57.3%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>ADIEU</td>
+<td>3.57</td>
+<td>44.3%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>AUDIO</td>
+<td>3.60</td>
+<td>43.9%</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Two lessons here. First, the exact choice among good starters barely matters: SLATE, CRANE and RAISE finish within 0.03 guesses of each other, so pick the one you like. Second, ADIEU and AUDIO cost you about one extra guess in every five or six games, because they test vowels and skip the common consonants R, S, T, L and N. Our guide to <a href="/5-letter-words-with-most-vowels/">5 letter words with the most vowels</a> explains why, and <a href="/best-wordle-starting-words/">Best Wordle Starting Words, Ranked by Data</a> ranks all 8,582 options.</p>
+<h2>Wordle hard mode strategy</h2>
+<p>In hard mode, every guess must keep the green letters in place and use every yellow letter you have found. That takes away the "spare guess" trick above, so hard mode is mostly about avoiding traps before you fall into them. In our test, playing every guess within the clues raised the average from 3.42 to 3.55 guesses and turned 0 losses into 7.</p>
+<p>Hard mode tips that follow from the data:</p>
+<ul>
+<li><strong>Start even stronger.</strong> You cannot fix a weak start later, so use a top starter, not ADIEU or AUDIO.</li>
+<li><strong>Prefer guesses that bring in new letters.</strong> Among the words that fit, choose the one with the most letters you have not tried, not the most familiar one.</li>
+<li><strong>Watch for trap endings early.</strong> If your second guess shows _IGHT, _OUND or _ATCH forming, choose your third guess to test as many of the possible first letters as the rules allow.</li>
+<li><strong>Tick "Hard mode" in the solver.</strong> The <a href="/wordle-solver/">Wordle Solver</a> then only suggests words that are legal hard-mode guesses.</li>
+</ul>
+<h2>Don't forget repeated letters</h2>
+<p>One in three likely answers (659 of 2,014) uses a letter twice, such as SPEED, GEESE or ROBOT. The most repeated letters are E, O, A, L and T. If you have tried every common letter and nothing fits, the answer probably repeats one you have already found. Wordle colours repeated letters in a specific way, and our solver follows the same rule, so you can trust what it shows.</p>
+<h2>Know which letters to test</h2>
+<p>E, A, R, O and T are the most common letters in Wordle answers, and S is the most common first letter. E ends almost one answer in five, while very few answers end in S, because Wordle rarely uses plurals. The full numbers, letter by letter and position by position, are in <a href="/most-common-letters-in-5-letter-words/">Most Common Letters in 5 Letter Words</a>.</p>
+<h2>Tools that help</h2>
+<ul>
+<li><a href="/wordle-solver/">Wordle Solver</a>: possible answers and the best next guess, with a hard mode option</li>
+<li><a href="/wordle-analyzer/">Wordle Game Analyzer</a>: replay your game and see how good each guess was</li>
+<li><a href="/">5 letter word finder</a>: search by green, yellow and gray letters</li>
+<li><a href="/quordle-solver/">Quordle &amp; Octordle Solver</a>: the same method for several boards at once</li>
+<li><a href="/best-wordle-starting-words/">Best Wordle Starting Words</a></li>
+<li><a href="/5-letter-words-starting-with-s/">5 letter words starting with S</a> and <a href="/5-letter-words-ending-in-e/">ending in E</a></li>
+</ul>
+<h2>Frequently asked questions</h2>
+<h3>Can you win Wordle every time?</h3>
+<p>Nobody can guarantee it, but you can get close. Start with a strong word such as SLATE or CRANE, use your next guesses to rule out as many answers as possible, and go for the answer when two or fewer are left. Played this way, our solver solved all 2,014 words on our likely-answers list within six guesses.</p>
+<h3>How can I get Wordle in 3 guesses?</h3>
+<p>With a good starter and a smart second guess, more than half of games can be won in three. Our solver won 59.0% of games in three guesses or fewer starting with SLATE. Nobody can win every game in three, because some answers need more information.</p>
+<h3>What is the best Wordle hard mode strategy?</h3>
+<p>Use a top starter, prefer guesses that test new letters, and watch for word families like _IGHT and _ATCH before you get four greens. Hard mode in our test averaged 3.55 guesses and lost 7 games out of 2,014.</p>
+<h3>What should I do when I'm stuck on Wordle?</h3>
+<p>If several words differ by one letter, use a guess that tests many of those letters at once instead of guessing them one by one. If nothing fits, check for a repeated letter. The <a href="/wordle-solver/">Wordle Solver</a> lists every word still possible.</p>
+<h3>Is it better to always guess a word that could be the answer?</h3>
+<p>No. In our test, always guessing the most common possible word averaged 3.81 guesses and lost 22 games. Using some guesses to test new letters averaged 3.42 and lost none.</p>
+<h2>About this test</h2>
+<p>We played one full game for each of our 2,014 likely Wordle answers, for each starting word and style of play. The solver could guess any of the 8,582 valid five-letter words in normal mode. At every step it chose the guess that left the fewest answers on average; when guesses were equal, it took one that could be the answer, and then the first in A to Z order. With two answers left, it played the more common word. For the hard mode test, every guess had to fit all the clues so far, which is a little stricter than Wordle's own rule. The likely answers are our own estimate based on word frequency, leaving out names, not the official New York Times list, so your real games may differ slightly. You can <a href="/wordle-word-list-download/">download the word lists</a> for free under CC BY 4.0 and read how they were built on our <a href="/methodology/">methodology page</a>.</p>
