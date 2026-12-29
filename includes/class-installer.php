@@ -54,6 +54,18 @@ class Installer {
 				99
 			);
 		}
+		// Purge once when a new year starts, so cached pages do not keep last year in the footer.
+		// Same clock (UTC) as the year in the theme's footer.php.
+		if ( gmdate( 'Y' ) !== (string) get_option( 'wordmivo_purged_year' ) ) {
+			add_action(
+				'init',
+				static function () {
+					do_action( 'litespeed_purge_all' );
+					update_option( 'wordmivo_purged_year', gmdate( 'Y' ) );
+				},
+				99
+			);
+		}
 		if ( get_option( 'wordmivo_db_version' ) !== self::DB_VERSION ) {
 			self::create_tables();
 		}

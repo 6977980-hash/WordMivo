@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.4
+- New year: the page cache is purged once when the year changes (UTC), so the footer copyright shows the new year on every page. No page title or text names a year that needs changing.
+
 ## 0.7.3
 - Wordle Solver, Word Unscrambler and Crossword Solver pages: worked examples with the tools' real results, how to read the results, and common mistakes or limits (templates/tool-*.php). The examples open in the tool.
 - Crossword Solver has an FAQ (and FAQPage data), like the other main tools.
